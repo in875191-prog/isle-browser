@@ -9,7 +9,7 @@
 - 운영체제: Windows 10 · 11 (64비트)
 - 공개: 2026년 12월 25일
 - 라이선스: MIT
-- 공식 사이트: **[https://in875191-prog.github.io/isle-browser/](https://in875191-prog.github.io/isle-browser/)**
+- 공식 사이트: **[https://ou.isle-browser.kro.kr/](https://ou.isle-browser.kro.kr/)**
 
 ## 공식 사이트
 
@@ -17,10 +17,10 @@
 
 | 메뉴 | 내용 |
 |---|---|
-| [소개](https://in875191-prog.github.io/isle-browser/) | 기능과 화면 구성, 개인정보 보호 방식을 소개합니다. |
-| [공지사항](https://in875191-prog.github.io/isle-browser/notice.html) | 새 버전 소식, 수정된 문제, 운영 안내를 올립니다. 새 소식은 사이트 맨 위 띠에도 표시됩니다. |
-| [문의하기](https://in875191-prog.github.io/isle-browser/contact.html) | 피드백, 버그 제보, 기능 제안을 받습니다. 보낸 내용은 제작자만 보며 공개되지 않습니다. |
-| [개인정보 처리방침](https://in875191-prog.github.io/isle-browser/privacy.html) | 문의 양식으로 받는 정보를 어떻게 다루는지 안내합니다. |
+| [소개](https://ou.isle-browser.kro.kr/) | 기능과 화면 구성, 개인정보 보호 방식을 소개합니다. |
+| [공지사항](https://ou.isle-browser.kro.kr/notice.html) | 새 버전 소식, 수정된 문제, 운영 안내를 올립니다. 새 소식은 사이트 맨 위 띠에도 표시됩니다. |
+| [문의하기](https://ou.isle-browser.kro.kr/contact.html) | 피드백, 버그 제보, 기능 제안을 받습니다. 보낸 내용은 제작자만 보며 공개되지 않습니다. |
+| [개인정보 처리방침](https://ou.isle-browser.kro.kr/privacy.html) | 문의 양식으로 받는 정보를 어떻게 다루는지 안내합니다. |
 
 ## 스텔라이브판에만 있는 기능
 
@@ -63,7 +63,7 @@
 
 ## 설치
 
-1. [공식 사이트](https://in875191-prog.github.io/isle-browser/)의 **다운로드** 버튼이나 이 저장소의 **Releases**에서 `isle-browser-setup-버전.exe`를 받습니다.
+1. [공식 사이트](https://ou.isle-browser.kro.kr/)의 **다운로드** 버튼이나 이 저장소의 **Releases**에서 `isle-browser-setup-버전.exe`를 받습니다.
 2. 받은 파일을 실행하면 설치가 끝나고 섬 브라우저가 열립니다.
 3. 처음 열면 화면 구성, 쓰임새, 로그인을 고르는 안내가 나옵니다. 나중에 설정에서 언제든 바꿀 수 있습니다.
 
@@ -85,7 +85,7 @@ certutil -hashfile "%USERPROFILE%\Downloads\isle-browser-setup-버전.exe" SHA25
 
 | 이런 경우 | 보내는 곳 |
 |---|---|
-| 피드백, 기능 제안, 혼자만 보여 주고 싶은 버그 | [공식 사이트 문의하기](https://in875191-prog.github.io/isle-browser/contact.html) — 제작자만 봅니다 |
+| 피드백, 기능 제안, 혼자만 보여 주고 싶은 버그 | [공식 사이트 문의하기](https://ou.isle-browser.kro.kr/contact.html) — 제작자만 봅니다 |
 | 다른 사람과 함께 보면 좋은 버그 | 이 저장소의 **Issues → New issue → 버그 신고** — 누구나 볼 수 있습니다 |
 | 보안 문제 (개인정보 노출, 권한 우회 등) | 이 저장소의 **Security → Report a vulnerability** — 제작자만 봅니다 |
 
