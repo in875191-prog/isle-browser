@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: 의견 보내기 (비공개)
-    url: https://in875191-prog.github.io/isle-browser/contact.html
+    url: https://ou.isle-browser.kro.kr/contact.html
     about: 피드백, 기능 제안, 공개하고 싶지 않은 버그는 공식 사이트에서 보내 주세요. 제작자만 봅니다.
   - name: 공지사항
-    url: https://in875191-prog.github.io/isle-browser/notice.html
+    url: https://ou.isle-browser.kro.kr/notice.html
     about: 이미 알려진 문제와 새 버전 소식을 먼저 확인해 주세요.
