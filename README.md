@@ -70,16 +70,6 @@ certutil -hashfile "%USERPROFILE%\Downloads\isle-browser-setup-버전.exe" SHA25
 
 새 버전이 나오면 자동으로 받아 두었다가, 브라우저를 다시 시작할 때 적용합니다.
 
-## 직접 실행 · 빌드하기
-
-[Node.js](https://nodejs.org) 20 이상이 필요합니다.
-
-```
-npm install
-npm start          # 개발 모드로 실행
-npm run dist       # Windows 설치 파일(dist 폴더) 만들기
-```
-
 ## 저작권 및 라이선스
 
 섬 브라우저의 저작권은 제작자 **O.U (한 명의 파스텔)**에게 있으며, [MIT 라이선스](LICENSE)로 공개합니다.
