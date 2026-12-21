@@ -1,0 +1,22 @@
+# 토큰 · 비밀 정보 (절대 올리지 않기)
+gh-token.txt
+*.token
+.env
+.env.*
+
+# 설치한 패키지 · 빌드 결과
+node_modules/
+dist/
+out/
+
+# 실행 중 생기는 파일
+*.log
+npm-debug.log*
+yt-debug.json
+
+# 운영체제 · 편집기
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
