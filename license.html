@@ -179,6 +179,8 @@ const isleDue = (list) => { const t = new Date(Date.now() + 324e5).toISOString()
 .warn .k{display:inline-block; background:#ffcb5c; color:#16151a; font-weight:800; font-size:15px; letter-spacing:.08em; padding:3px 13px; margin-bottom:18px}
 .warn h2{color:#fff; font-size:23px; margin:0 0 10px; line-height:1.45}
 .warn p{margin:0; font-size:17px; line-height:1.85} .warn em{font-style:normal; font-weight:700; color:#ffcb5c}
+.lv{margin:28px 0 0; scroll-margin-top:92px} .lv video{display:block; width:100%; aspect-ratio:16/9; background:#121116; border-radius:14px} .lv figcaption{margin-top:12px; font-size:15px; color:var(--sub)}
+.pdf{display:flex; align-items:center; justify-content:space-between; gap:24px; border-top:1.5px solid var(--ink); border-bottom:1px solid var(--line2); padding:22px 0; margin-top:28px} .pdf b{display:block; font-size:18px} .pdf span{font-size:15px; color:var(--sub)} .pdf .pb{display:flex; gap:8px; flex:none}
 .art2{padding:40px 0 0; scroll-margin-top:92px}
 .art2 h2{font-size:21px; margin:0 0 12px; letter-spacing:-.03em} .art2 h2 span{margin-right:10px}
 .art2 p{margin:0 0 12px; font-size:17px; line-height:1.9; color:var(--ink2)} .art2 p b{color:var(--ink)}
@@ -196,9 +198,10 @@ const isleDue = (list) => { const t = new Date(Date.now() + 324e5).toISOString()
   .warn{margin:0 -20px; border-radius:0; padding:28px 20px} .warn h2{font-size:21px} .warn p{font-size:16.5px}
   .art2{padding-top:34px} .art2 h2 span{display:block; font-size:14px; color:var(--acc); margin-bottom:3px; letter-spacing:0}
   .cite{flex-direction:column; align-items:stretch} .sign{flex-direction:column; gap:4px; font-size:16px}
+  .lv{margin-top:24px} .lv video{border-radius:10px} .pdf{flex-direction:column; align-items:stretch; gap:16px} .pdf .pb .btn{flex:1}
   .rep{flex-direction:column; align-items:stretch; padding:24px 22px; margin-top:40px}
 }
-@media print{.nav,.topnote,footer,.toc,.rep,.dock,.cite .btn{display:none!important} .lp{display:block; padding:0} .warn{-webkit-print-color-adjust:exact; print-color-adjust:exact}}
+@media print{.nav,.topnote,footer,.toc,.lv,.pdf,.rep,.dock,.cite .btn{display:none!important} .lp{display:block; padding:0} .warn{-webkit-print-color-adjust:exact; print-color-adjust:exact}}
 </style>
 <main>
   <div class="in">
@@ -216,8 +219,14 @@ const isleDue = (list) => { const t = new Date(Date.now() + 324e5).toISOString()
           <p>저작권 표시를 지우거나 자신이 만든 것처럼 배포하는 행위는 <em>저작권 침해</em>에 해당할 수 있으며, 확인되는 경우 <em>법적 조치를 취할 수 있습니다.</em> 이용 · 배포하실 때에는 반드시 출처를 밝혀 주시기 바랍니다.</p>
         </div>
 
+        <figure class="lv" id="film">
+          <video controls playsinline preload="none" poster="media/license-poster.jpg" aria-label="섬 브라우저 라이선스 안내 영상"><source src="media/license-m.mp4" media="(max-width:900px)" type="video/mp4"><source src="media/license.mp4" type="video/mp4"></video>
+          <figcaption>아래 내용을 2분 13초 영상으로 정리했습니다. 배경음악이 나옵니다.</figcaption>
+        </figure>
+        <div class="pdf"><div><b>고지 전문 PDF</b><span>제1조부터 제8조, MIT 라이선스 원문과 한국어 번역 · A4 3쪽</span></div><div class="pb"><a class="btn pri sm" href="files/isle-browser-license.pdf" download="섬 브라우저 저작권 및 라이선스 고지.pdf">PDF 내려받기</a><a class="btn sec sm" href="files/isle-browser-license.pdf" target="_blank" rel="noopener">바로 보기</a></div></div>
+
         <section class="art2" id="a1"><h2><span>제1조</span>저작권</h2><p>섬 브라우저의 소스 코드, 화면 디자인, 이 사이트와 안내서에 대한 저작권은 <b>제작자 O.U(한 명의 파스텔)</b>에게 있습니다. 소스 코드를 공개하는 것은 저작권을 포기한다는 뜻이 아닙니다.</p></section>
-        <section class="art2" id="a2"><h2><span>제2조</span>이용 조건</h2><p>섬 브라우저는 MIT 라이선스로 공개합니다. 누구나 무료로 사용, 복제, 수정, 배포할 수 있습니다. 다만 소프트웨어의 복사본이나 상당 부분을 포함하는 모든 결과물에는 <b>저작권 표시와 라이선스 전문을 반드시 함께 넣어야 합니다.</b> 라이선스 전문은 <a href="https://github.com/in875191-prog/isle-browser/blob/main/LICENSE">저장소의 LICENSE 파일</a>에 있습니다.</p></section>
+        <section class="art2" id="a2"><h2><span>제2조</span>이용 조건</h2><p>섬 브라우저는 MIT 라이선스로 공개합니다. 누구나 무료로 사용, 복제, 수정, 배포할 수 있습니다. 다만 소프트웨어의 복사본이나 상당 부분을 포함하는 모든 결과물에는 <b>저작권 표시와 라이선스 전문을 반드시 함께 넣어야 합니다.</b> 라이선스 전문은 <a href="https://github.com/in875191-prog/isle-browser/blob/main/LICENSE">저장소의 LICENSE 파일</a>과 <a href="files/isle-browser-license.pdf">고지 PDF</a>에 있습니다.</p></section>
         <section class="art2" id="a3"><h2><span>제3조</span>금지 행위와 조치</h2><p>다음 행위는 <b>라이선스 위반이며 저작권 침해에 해당할 수 있습니다.</b></p>
           <ol><li>저작권 표시나 라이선스 문구를 지우거나 바꾸는 행위</li><li>섬 브라우저를 자신이 직접 만든 것처럼 표시하거나 알리는 행위</li><li>위 이용 조건을 지키지 않고 배포하는 행위</li></ol>
           <p>이러한 행위가 확인되면 제작자는 <b>배포 중단 요청을 비롯해 관련 법령에 따른 조치를 취할 수 있습니다.</b></p></section>
