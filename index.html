@@ -372,6 +372,8 @@ details p{margin:0 0 26px; color:var(--ink2); max-width:640px}
   .end{padding:80px 0; text-align:left} .end .cta{flex-direction:column} .end .cta .btn{width:100%}
 }
 
+/* 라이선스 영상 */
+.lic2{align-items:start} .licr{min-width:0} .lv{margin:0 0 24px} .lv video{display:block; width:100%; aspect-ratio:16/9; background:#121116; border-radius:14px} .lv figcaption{margin-top:12px; font-size:15px; color:var(--sub)}
 /* 기능 골라 보기 */
 .fx .sec-head{margin-bottom:36px}
 .ex2{display:grid; grid-template-columns:190px minmax(0,1fr); gap:28px; align-items:start}
@@ -521,8 +523,9 @@ details p{margin:0 0 26px; color:var(--ink2); max-width:640px}
   <section class="licn" id="license">
     <div class="in lic2">
       <div><span class="eyebrow">저작권 및 라이선스</span><h2>자유롭게 쓰되<br>출처는 남겨 주세요</h2>
-        <div class="cta"><a class="btn pri" href="license.html">고지 전문 보기</a><a class="btn sec" href="license.html#film">영상으로 보기</a><a class="btn sec" href="contact.html?k=report">위반 신고하기</a></div></div>
-      <div class="warn"><span class="k">중요 고지</span><h3>섬 브라우저는 무료로 공개되지만, 저작권은 제작자에게 있습니다.</h3><p>저작권 표시를 지우거나 자신이 만든 것처럼 배포하는 행위는 <em>저작권 침해</em>에 해당할 수 있으며, 확인되는 경우 <em>법적 조치를 취할 수 있습니다.</em></p></div>
+        <div class="cta"><a class="btn pri" href="license.html">고지 전문 보기</a><a class="btn sec" href="files/isle-browser-license.pdf" download="섬 브라우저 저작권 및 라이선스 고지.pdf">PDF 내려받기</a><a class="btn sec" href="contact.html?k=report">위반 신고하기</a></div></div>
+      <div class="licr"><figure class="lv" id="license-film"><video controls playsinline preload="none" poster="media/license-poster.jpg" aria-label="섬 브라우저 라이선스 안내 영상"><source src="media/license-m.mp4" media="(max-width:900px)" type="video/mp4"><source src="media/license.mp4" type="video/mp4"></video><figcaption>라이선스 안내 영상 · 2분 13초 · 배경음악이 나옵니다</figcaption></figure>
+      <div class="warn"><span class="k">중요 고지</span><h3>섬 브라우저는 무료로 공개되지만, 저작권은 제작자에게 있습니다.</h3><p>저작권 표시를 지우거나 자신이 만든 것처럼 배포하는 행위는 <em>저작권 침해</em>에 해당할 수 있으며, 확인되는 경우 <em>법적 조치를 취할 수 있습니다.</em></p></div></div>
     </div>
   </section>
 
@@ -615,6 +618,8 @@ details p{margin:0 0 26px; color:var(--ink2); max-width:640px}
   v.addEventListener("timeupdate", () => { let k = -1; chaps.forEach((b, i) => { if (v.currentTime >= +b.dataset.t - .1) k = i; }); chaps.forEach((b, i) => b.classList.toggle("on", i === k)); });
   if (location.hash === "#film") document.getElementById("film").scrollIntoView();
 
+  /* 영상은 한 번에 하나만 */
+  document.addEventListener("play", (e) => document.querySelectorAll("video").forEach((o) => { if (o !== e.target) o.pause(); }), true);
   /* 기능 · 화면 구성 고르기 */
   document.querySelectorAll("[role=tablist]").forEach((box) => {
     const tabs = [...box.querySelectorAll("[role=tab]")];
