@@ -76,6 +76,63 @@
     }
   },
   {
+    "id": "2026-12-23-coming",
+    "date": "2026-12-23",
+    "tag": "안내",
+    "title": "섬 브라우저 스텔라이브판을 12월 25일에 공개합니다",
+    "banner": "섬 브라우저 스텔라이브판을 12월 25일에 공개합니다.",
+    "body": [
+      "안녕하세요, 섬 브라우저를 만든 O.U입니다.",
+      "",
+      "섬 브라우저 스텔라이브판을 **2026년 12월 25일**에 공개합니다. 누구나 무료로 받을 수 있습니다.",
+      "",
+      "### 받는 방법",
+      "- 공개일이 되면 이 사이트의 다운로드 버튼에서 설치 파일을 받을 수 있습니다.",
+      "- Windows 10, 11 (64비트)에서 쓸 수 있습니다.",
+      "",
+      "### 패치노트",
+      "버전마다 달라진 점을 볼 수 있는 [패치노트](patch.html) 페이지를 새로 열었습니다. 첫 버전의 내용도 공개일에 함께 올라옵니다.",
+      "",
+      "공개 전에 궁금한 점은 [문의하기](contact.html)로 보내 주세요."
+    ],
+    "en": {
+      "title": "Isle Browser StelLive Edition arrives on December 25",
+      "banner": "Isle Browser StelLive Edition arrives on December 25.",
+      "body": [
+        "Hello, this is O.U, the creator of Isle Browser.",
+        "",
+        "The Isle Browser StelLive Edition will be released on **December 25, 2026**. It is free for everyone.",
+        "",
+        "### How to get it",
+        "- On release day, the download button on this site will give you the installer.",
+        "- It runs on Windows 10 and 11 (64-bit).",
+        "",
+        "### Patch notes",
+        "A new [Patch notes](patch.html) page lists what changes in each version. Notes for the first version will appear there on release day.",
+        "",
+        "If you have a question before then, please use [Contact](contact.html)."
+      ]
+    },
+    "ja": {
+      "title": "Isle Browser StelLive版を12月25日に公開します",
+      "banner": "Isle Browser StelLive版を12月25日に公開します。",
+      "body": [
+        "こんにちは。Isle Browserを作ったO.Uです。",
+        "",
+        "Isle Browser StelLive版を**2026年12月25日**に公開します。どなたでも無料で入手できます。",
+        "",
+        "### 入手方法",
+        "- 公開日になると、このサイトのダウンロードボタンからインストーラーを入手できます。",
+        "- Windows 10、11（64ビット）で使えます。",
+        "",
+        "### パッチノート",
+        "バージョンごとの変更点を見られる[パッチノート](patch.html)ページを新しく開きました。最初のバージョンの内容も公開日に掲載します。",
+        "",
+        "公開前のご質問は[お問い合わせ](contact.html)からお送りください。"
+      ]
+    }
+  },
+  {
     "id": "2026-12-22-site",
     "date": "2026-12-22",
     "tag": "안내",

@@ -1,0 +1,73 @@
+[
+  {
+    "version": "1.3.4",
+    "date": "2026-12-25",
+    "title": "첫 공개 버전",
+    "body": [
+      "섬 브라우저 스텔라이브판의 첫 공개 버전입니다. 들어 있는 기능은 아래와 같습니다.",
+      "",
+      "### 스텔라이브판 기능",
+      "- 방송 중인 멤버와 새 영상을 새 탭에서 바로 보는 카드",
+      "- 멤버별 방송과 영상 소식을 모은 스텔라이브 페이지",
+      "",
+      "### 화면과 탭",
+      "- 세로 탭, 슬림, 위쪽 탭, 집중 네 가지 화면 구성",
+      "- 계정마다 로그인·쿠키·탭을 따로 저장하는 계정 전환",
+      "- 두 탭을 나란히 놓는 화면 분할",
+      "- 오래 안 본 탭을 메모리에서 내려 두는 탭 정리",
+      "",
+      "### 편의 기능",
+      "- 광고·추적기 차단",
+      "- Claude, ChatGPT, Gemini를 옆 칸에 여는 AI 사이드바",
+      "- 새 영상, 방송, Gmail, 받은 파일을 보는 섬 패널",
+      "- 가사를 함께 보는 섬 뮤직",
+      "- 한국어, 영어, 일본어 지원"
+    ],
+    "en": {
+      "title": "First public release",
+      "body": [
+        "This is the first public version of the Isle Browser StelLive Edition. It includes the following.",
+        "",
+        "### StelLive Edition",
+        "- New tab cards showing members who are live and new videos",
+        "- A StelLive page that gathers streams and videos by member",
+        "",
+        "### Layout and tabs",
+        "- Four layouts: vertical tabs, slim, top tabs and focus",
+        "- Profiles that keep logins, cookies and tabs separate",
+        "- Split view for two tabs side by side",
+        "- Tabs unused for a while are unloaded from memory",
+        "",
+        "### Everyday features",
+        "- Ad and tracker blocking",
+        "- An AI sidebar for Claude, ChatGPT and Gemini",
+        "- Isle Panel for new videos, streams, Gmail and downloads",
+        "- Isle Music with lyrics",
+        "- Korean, English and Japanese"
+      ]
+    },
+    "ja": {
+      "title": "最初の公開バージョン",
+      "body": [
+        "Isle Browser StelLive版の最初の公開バージョンです。主な機能は次のとおりです。",
+        "",
+        "### StelLive版の機能",
+        "- 配信中のメンバーと新しい動画を新しいタブで見られるカード",
+        "- メンバー別の配信と動画をまとめたStelLiveページ",
+        "",
+        "### 画面とタブ",
+        "- 縦タブ、スリム、上タブ、集中の4つの画面構成",
+        "- ログイン・Cookie・タブを別々に保存するプロフィールの切り替え",
+        "- 2つのタブを並べる画面分割",
+        "- しばらく見ていないタブをメモリから外すタブ整理",
+        "",
+        "### 便利な機能",
+        "- 広告・トラッカーのブロック",
+        "- Claude、ChatGPT、Geminiを横に開くAIサイドバー",
+        "- 新しい動画、配信、Gmail、ダウンロードを見るIsleパネル",
+        "- 歌詞も見られるIsleミュージック",
+        "- 韓国語、英語、日本語に対応"
+      ]
+    }
+  }
+]
