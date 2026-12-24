@@ -1,5 +1,63 @@
 [
   {
+    "id": "2026-12-25-story",
+    "date": "2026-12-25",
+    "tag": "안내",
+    "pin": true,
+    "title": "섬 브라우저가 만들어지기까지, 출시 영상을 공개합니다",
+    "body": [
+      "작은 크롬 확장에서 시작해 오늘 출시하기까지의 과정을 영상으로 정리했습니다. 길이는 2분 52초이고 피아노 음악이 나옵니다.",
+      "",
+      "!video(media/story.mp4 media/story-m.mp4 media/story.jpg)",
+      "",
+      "### 영상에 담은 이야기",
+      "- 확장 프로그램 시절의 기능과, 넣었다가 뺀 것들",
+      "- 화면과 시스템을 나눈 방법",
+      "- 공개하지 않았던 초기 버전들",
+      "- 보내 주신 제보로 고친 문제들",
+      "",
+      "써 보고 의견을 보내 주신 분들께 감사드립니다. 새로 발견한 문제는 [문의](contact.html)로 알려 주세요.",
+      "",
+      "영상 속 멤버와 방송은 예시이며, 스텔라이브의 공식 활동이 아닌 팬이 만든 비공식 프로젝트입니다."
+    ],
+    "en": {
+      "title": "How Isle Browser came to be: the launch video",
+      "body": [
+        "From a small Chrome extension to today's launch, this video follows how Isle Browser was made. It runs 2 minutes 52 seconds with piano music. The on-screen text is in Korean.",
+        "",
+        "!video(media/story.mp4 media/story-m.mp4 media/story.jpg)",
+        "",
+        "### What it covers",
+        "- Features from the extension days, and the ones that were removed",
+        "- How the screen and the system were laid out",
+        "- Early versions that were never released",
+        "- Problems fixed thanks to your reports",
+        "",
+        "Thank you to everyone who tried it and wrote in. If you find a new problem, please tell us on the [contact page](contact.html).",
+        "",
+        "Members and streams shown in the video are examples. This is an unofficial fan project, not an official StelLive activity."
+      ]
+    },
+    "ja": {
+      "title": "Isle Browserができるまで、公開記念動画",
+      "body": [
+        "小さなChrome拡張機能から始まり、本日の公開に至るまでの過程を動画にまとめました。長さは2分52秒で、ピアノの音楽が流れます。画面の文字は韓国語です。",
+        "",
+        "!video(media/story.mp4 media/story-m.mp4 media/story.jpg)",
+        "",
+        "### 動画の内容",
+        "- 拡張機能のころの機能と、入れてから外したもの",
+        "- 画面とシステムの分け方",
+        "- 公開しなかった初期のバージョン",
+        "- お寄せいただいた報告で直した問題",
+        "",
+        "使ってご意見をくださった皆さまに感謝いたします。新しい問題を見つけたら[お問い合わせ](contact.html)からお知らせください。",
+        "",
+        "動画の中のメンバーと配信は例です。StelLiveの公式活動ではなく、ファンが作った非公式プロジェクトです。"
+      ]
+    }
+  },
+  {
     "id": "2026-12-25-launch",
     "date": "2026-12-24",
     "tag": "안내",

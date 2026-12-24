@@ -227,6 +227,7 @@ const isleDue = (list) => { const t = new Date(Date.now() + 324e5).toISOString()
 .art .content p{margin:0 0 20px}
 .art .content h3{font-size:20px; color:var(--ink); margin:40px 0 14px}
 .art .content ul{margin:0 0 20px; padding-left:22px} .art .content li{margin:4px 0}
+.art .content video{display:block; width:100%; aspect-ratio:16/9; background:#121116; border-radius:12px; margin:0 0 28px}
 .art .content a{color:var(--acc)}
 .art .content strong{color:var(--ink)}
 .art .pn{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:64px; border-top:1px solid var(--line2); padding-top:24px}
@@ -287,6 +288,8 @@ const isleDue = (list) => { const t = new Date(Date.now() + 324e5).toISOString()
     for (const raw of lines) {
       const l = raw.trimEnd();
       if (!l.trim()) { flush(); endList(); continue; }
+      const vd = /^!video\((media\/[\w.-]+\.mp4) (media\/[\w.-]+\.mp4) (media\/[\w.-]+\.jpg)\)$/.exec(l); // !video(큰 영상 작은 영상 표지)
+      if (vd) { flush(); endList(); html += `<video controls playsinline preload="none" poster="${ISLE_ROOT + vd[3]}"><source src="${ISLE_ROOT + vd[2]}" type="video/mp4" media="(max-width:760px)"><source src="${ISLE_ROOT + vd[1]}" type="video/mp4"></video>`; continue; }
       if (l.startsWith("### ")) { flush(); endList(); html += "<h3>" + inline(l.slice(4)) + "</h3>"; continue; }
       if (/^\s*- /.test(l)) { flush(); if (!list) { html += "<ul>"; list = true; } html += "<li>" + inline(l.replace(/^\s*- /, "")) + "</li>"; continue; }
       endList(); para.push(l);
