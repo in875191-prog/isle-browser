@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>섬 브라우저 배경 영상</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}</style></head><body>
+<script>
+// 아이폰판 새 탭 배경에 유튜브 영상을 띄우는 틀. 앱 화면과 유튜브 사이에서 재생 · 멈춤 말만 옮긴다
+(function () {
+  var q = new URLSearchParams(location.search), v = q.get("v") || "", Y = "https://www.youtube.com", APP = "isle://app";
+  if (!/^[\w-]{6,20}$/.test(v)) return;
+  q.delete("v"); q.set("origin", location.origin); q.set("enablejsapi", "1");
+  var f = document.createElement("iframe");
+  f.allow = "autoplay; encrypted-media"; f.referrerPolicy = "strict-origin-when-cross-origin"; f.src = Y + "/embed/" + v + "?" + q;
+  document.body.append(f);
+  addEventListener("message", function (e) {
+    if (e.source === f.contentWindow && e.origin === Y) parent.postMessage(e.data, "*");
+    else if (e.source === parent && e.origin === APP) f.contentWindow.postMessage(e.data, Y);
+  });
+})();
+</script></body></html>

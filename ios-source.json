@@ -1,0 +1,39 @@
+{
+  "name": "섬 브라우저",
+  "identifier": "kr.isle.source",
+  "subtitle": "섬 브라우저 iOS 베타",
+  "iconURL": "https://ou.isle-browser.kro.kr/img/ios-icon.png",
+  "website": "https://ou.isle-browser.kro.kr",
+  "tintColor": "#7C5CF0",
+  "apps": [
+    {
+      "name": "섬 브라우저",
+      "bundleIdentifier": "kr.isle.mobile",
+      "developerName": "O.U",
+      "subtitle": "광고 차단 · 섬 뮤직 · AI",
+      "localizedDescription": "광고 차단, 섬 뮤직, AI, 화면 나누기를 담은 개인 제작 브라우저입니다. 팬이 만든 비공식 프로젝트이며 (주)스텔라이브와 제휴하거나 승인받지 않았습니다.",
+      "iconURL": "https://ou.isle-browser.kro.kr/img/ios-icon.png",
+      "tintColor": "#7C5CF0",
+      "category": "utilities",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "date": "2026-12-24T02:42:44.817Z",
+          "localizedDescription": "버전 1.0.0",
+          "downloadURL": "https://ou.isle-browser.kro.kr/files/isle-browser-ios.ipa",
+          "size": 253914,
+          "minOSVersion": "16.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSCameraUsageDescription": "허용한 웹사이트에서만 씁니다.",
+          "NSMicrophoneUsageDescription": "허용한 웹사이트에서만 씁니다.",
+          "NSLocationWhenInUseUsageDescription": "허용한 웹사이트에만 알려 줍니다.",
+          "NSPhotoLibraryAddUsageDescription": "고른 이미지를 저장할 때 씁니다."
+        }
+      }
+    }
+  ]
+}
