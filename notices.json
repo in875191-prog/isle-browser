@@ -76,6 +76,57 @@
     }
   },
   {
+    "id": "2026-12-25-desktop",
+    "date": "2026-12-25",
+    "tag": "안내",
+    "title": "Mac과 Linux에서도 쓸 수 있습니다 (베타)",
+    "body": [
+      "Windows에서 쓰던 섬 브라우저를 Mac과 Linux에서도 쓸 수 있도록 베타판을 만들었습니다.",
+      "",
+      "### 받는 방법",
+      "[기기별 다운로드](index.html#devices)에서 기기에 맞는 파일을 고릅니다. 설치 방법도 그 자리에 적어 두었습니다.",
+      "",
+      "### 알아 두실 점",
+      "- Mac에서는 처음 열 때 한 번 막힙니다. 시스템 설정의 개인정보 보호 및 보안에서 “그래도 열기”를 눌러 주세요.",
+      "- Mac과 .deb로 설치한 Linux에서는 새 버전이 나오면 알림만 뜹니다. 새 파일을 받아 다시 설치하면 적용됩니다.",
+      "- 여러 기기에서 충분히 시험하지 못한 베타입니다.",
+      "",
+      "iPhone판은 준비가 끝나면 같은 자리에 올라옵니다. 문제가 생기면 기기 이름과 함께 [문의하기](contact.html)로 알려 주세요."
+    ],
+    "en": {
+      "title": "Now on Mac and Linux (beta)",
+      "body": [
+        "Isle Browser, first made for Windows, now has beta versions for Mac and Linux.",
+        "",
+        "### How to get it",
+        "Pick the file for your device in [Downloads by device](index.html#devices). The install steps are there too.",
+        "",
+        "### Good to know",
+        "- macOS blocks the app the first time. In System Settings, go to Privacy & Security and choose “Open Anyway”.",
+        "- On Mac, and on Linux when installed from the .deb file, you only get a notice when a new version is out. Download and install the new file to update.",
+        "- This is a beta that hasn't been tested on many devices yet.",
+        "",
+        "The iPhone version will appear in the same place when it is ready. If something goes wrong, tell us through [Contact](contact.html) along with your device model."
+      ]
+    },
+    "ja": {
+      "title": "MacとLinuxでも使えるようになりました（ベータ）",
+      "body": [
+        "Windows用のIsle Browserを、MacとLinuxでも使えるようにベータ版を作りました。",
+        "",
+        "### 入手方法",
+        "[機器別ダウンロード](index.html#devices)で、お使いの機器に合うファイルを選びます。インストール方法も同じ場所に載せています。",
+        "",
+        "### ご注意",
+        "- Macでは初めて開くときに一度止められます。システム設定の「プライバシーとセキュリティ」で「このまま開く」を押してください。",
+        "- Macと、.debでインストールしたLinuxでは、新しいバージョンのお知らせだけが表示されます。新しいファイルを入れ直すと更新されます。",
+        "- 多くの機器ではまだ試せていないベータ版です。",
+        "",
+        "iPhone版は準備ができ次第、同じ場所に公開します。問題があれば、機種名と一緒に[お問い合わせ](contact.html)からお知らせください。"
+      ]
+    }
+  },
+  {
     "id": "2026-12-23-coming",
     "date": "2026-12-23",
     "tag": "안내",

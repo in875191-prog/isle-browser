@@ -376,7 +376,7 @@ const isleDue = (list) => { const t = new Date(Date.now() + 324e5).toISOString()
 /* 화면에 들어올 때 차례로 나타나기. 움직임 줄이기를 켠 기기에서는 쓰지 않는다 */
 (() => {
   if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const S = ".about .grid > div, .facts > div, .row .tx > *, .vis, .ex, .stage .top > *, .screens, .sec-head > *, .cards article, .names li, .plist > div, .mk > *, .lic2 > *, .nh, .dl .box, .faq .grid > div:first-child, details, .end .in > *, footer .cols > div, .art2, .sign, .rep";
+  const S = ".about .grid > div, .facts > div, .row .tx > *, .vis, .ex, .stage .top > *, .screens, .sec-head > *, .cards article, .names li, .plist > div, .mk > *, .lic2 > *, .nh, .dl .box, .faq .grid > div:first-child, .faq details, .grp details, .end .in > *, footer .cols > div, .art2, .sign, .rep";
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; const t = e.target; io.unobserve(t); t.classList.add("in-view"); setTimeout(() => { t.classList.remove("rv", "in-view"); t.style.removeProperty("--d"); }, 1500); }), { rootMargin: "0px 0px -8% 0px", threshold: .05 });
   document.querySelectorAll(S).forEach((e) => {
     if (e.getBoundingClientRect().top < innerHeight * .92) return;

@@ -433,6 +433,13 @@ details p{margin:0 0 26px; color:var(--ink2); max-width:640px}
 }
 @media (max-width:640px){.vis.one-m{grid-template-columns:1fr} .vis.one-m img:nth-of-type(n+2){display:none} .vis.one-m img:first-of-type{width:100%; max-width:330px; justify-self:center}}
 
+/* 기기별 다운로드 */
+.devh{font-size:20px; margin:56px 0 0; scroll-margin-top:90px}.dev{list-style:none; margin:18px 0 0; padding:0; border-top:1px solid var(--line2)}
+.dev>li{display:grid; grid-template-columns:1fr auto; gap:6px 24px; align-items:center; padding:20px 0; border-bottom:1px solid var(--line); scroll-margin-top:90px}
+.dev .dn b{font-size:17px; margin-right:12px}.dev .dn i{font-style:normal; font-size:13px; font-weight:500; color:var(--sub); margin-left:4px}.dev .dn span{font-size:14.5px; color:var(--sub)}
+.dev .dk{display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end}.dev .soon{font-size:14.5px; color:var(--sub)}.dev [hidden]{display:none!important}
+.dev details,.dev .dm{grid-column:1/-1; margin:0; border:0; padding:0; background:none; font-size:14.5px}.dev summary{font-size:14.5px; font-weight:500; color:var(--sub); padding:4px 0; cursor:pointer}.dev details ol{margin:10px 0 0; padding-left:1.3em; display:grid; gap:7px; color:var(--ink2)}.dev details p{margin:10px 0 0; font-size:14.5px; color:var(--sub)}.dev .dm a{color:var(--sub)}
+@media (max-width:640px){.dev>li{grid-template-columns:1fr}.dev .dk{justify-content:flex-start; margin-top:6px}}
 /* 모바일판 */
 .mfilm{grid-column:1/-1; margin:16px 0 0!important; min-width:0}.mob2{display:grid; grid-template-columns:1fr 1.05fr; gap:64px; align-items:center}.mob2 .lead{margin-top:18px}.mob2 .cta{display:flex; gap:12px; flex-wrap:wrap; margin-top:28px}.mob2 .fine{margin:16px 0 0; font-size:14.5px; color:var(--sub)}
 .how{margin:28px 0 0; padding:22px 0 0 1.3em; border-top:1px solid var(--line); display:grid; gap:9px; font-size:15.5px; color:var(--ink2)}.how li::marker{color:var(--sub)}
@@ -455,7 +462,7 @@ details p{margin:0 0 26px; color:var(--ink2); max-width:640px}
         <a class="btn sec" href="#features">기능 살펴보기</a>
       </div>
       <p class="meta only-pc" data-dlnote>무료 · Windows 10, 11 (64비트) · 자동 업데이트</p>
-      <p class="meta only-m">PC판은 Windows, 모바일판은 Android에서 설치합니다.</p>
+      <p class="meta only-m">컴퓨터와 폰에서 모두 쓸 수 있습니다. 아래 다운로드 칸에서 기기에 맞는 파일을 고르세요.</p>
 
       <div class="film" id="film">
         <div class="player" id="player">
@@ -561,7 +568,7 @@ details p{margin:0 0 26px; color:var(--ink2); max-width:640px}
       <div><span class="eyebrow">모바일판 · 베타</span><h2>폰에서도<br>섬 브라우저를</h2>
         <p class="lead">화면을 꺼도 이어지는 섬 뮤직, 보던 페이지 옆에 여는 AI, 스텔라이브 방송 소식을 폰에서도 씁니다. 화면 나누기, 계정 나누기, 광고 차단, 날씨와 달력도 들어 있으며, 스텔라이브 기능은 설정에서 끌 수 있습니다.</p>
         <div class="cta"><a class="btn pri" href="files/isle-browser-mobile.apk" download><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 2v8m0 0L5 7m3 3 3-3M3 13h10"/></svg><span>Android 앱 받기</span></a></div>
-        <p class="fine">버전 1.1.1 · Android 8.0 이상 · iPhone은 지원하지 않습니다</p><p class="fine" style="margin-top:4px">모바일판은 앱 파일만 제공하며, 소스 코드는 공개하지 않습니다.</p>
+        <p class="fine">버전 1.1.1 · Android 8.0 이상</p><p class="fine" style="margin-top:4px">모바일판은 앱 파일만 제공하며, 소스 코드는 공개하지 않습니다.</p>
         <ol class="how"><li>받은 파일을 누릅니다.</li><li>“이 출처 허용”을 묻는 창이 나오면 켭니다. 스토어 밖에서 받은 앱이라 한 번 묻습니다.</li><li>설치를 누르고 섬 브라우저를 엽니다.</li></ol>
         <details class="fp"><summary>파일 지문(SHA-256)</summary><code>1eebc5325d5152ce04795f636bb26f831a7911d8f8dfd2de7ae8ab2b85948f31</code></details></div>
       <div class="phones"><img src="img/mob-home.webp" width="760" height="1560" loading="lazy" alt="새 탭 화면. 시계와 검색창, 바로가기, 스텔라이브 방송 카드가 보입니다. 방송은 예시입니다."><img src="img/mob-music.webp" width="760" height="1560" loading="lazy" alt="섬 뮤직에서 가사가 노래에 맞춰 흐르는 화면. 곡과 가사는 예시입니다."></div>
@@ -598,7 +605,7 @@ details p{margin:0 0 26px; color:var(--ink2); max-width:640px}
           </div>
         </div>
         <div class="r">
-          <h3>설치 환경</h3>
+          <h3>Windows 설치 환경</h3>
           <dl>
             <dt>운영체제</dt><dd>Windows 10, 11 (64비트)</dd>
             <dt>용량</dt><dd>약 120MB</dd>
@@ -609,6 +616,7 @@ details p{margin:0 0 26px; color:var(--ink2); max-width:640px}
           <p class="note">나온 값이 버전 기록에 적힌 SHA-256 값과 같을 때만 실행해 주세요.</p>
         </div>
       </div>
+    <h3 class="devh" id="devices">기기별 다운로드</h3><ul class="dev"><li id="dev-win"><div class="dn"><b>Windows</b><span>Windows 10, 11 (64비트)</span></div><div class="dk"><a class="btn sec" data-dl href="https://github.com/in875191-prog/isle-browser/releases/latest"><span>다운로드</span></a></div></li><li id="dev-mac"><div class="dn"><b>Mac <i>베타</i></b><span>macOS 13 이상</span></div><div class="dk"><a class="btn sec" data-app="mac-arm64.dmg" href="https://github.com/in875191-prog/isle-browser-apps/releases/latest"><span>M1 이후</span></a><a class="btn sec" data-app="mac-x64.dmg" href="https://github.com/in875191-prog/isle-browser-apps/releases/latest"><span>인텔</span></a></div><details><summary>설치 방법</summary><ol><li>받은 파일을 열고 Isle Browser를 응용 프로그램 폴더로 옮깁니다.</li><li>처음 열면 확인되지 않은 앱이라는 안내가 뜹니다. 애플의 유료 서명을 받지 않은 앱이기 때문입니다.</li><li>시스템 설정의 개인정보 보호 및 보안에서 “그래도 열기”를 누릅니다. 한 번만 하면 됩니다.</li></ol><p>어떤 칩인지는 화면 왼쪽 위 애플 메뉴의 “이 Mac에 관하여”에서 볼 수 있습니다.</p></details></li><li id="dev-linux"><div class="dn"><b>Linux <i>베타</i></b><span>64비트</span></div><div class="dk"><a class="btn sec" data-app="linux-amd64.deb" href="https://github.com/in875191-prog/isle-browser-apps/releases/latest"><span>Ubuntu · Debian (.deb)</span></a><a class="btn sec" data-app="linux-x86_64.AppImage" href="https://github.com/in875191-prog/isle-browser-apps/releases/latest"><span>AppImage</span></a></div><details><summary>설치 방법</summary><ol><li>Ubuntu와 Debian에서는 .deb 파일을 열어 설치합니다.</li><li>다른 배포판에서는 AppImage 파일의 속성에서 실행을 허용한 뒤 엽니다.</li></ol></details></li><li id="dev-android"><div class="dn"><b>Android <i>베타</i></b><span>Android 8.0 이상</span></div><div class="dk"><a class="btn sec" href="files/isle-browser-mobile.apk" download><span>다운로드</span></a></div><p class="dm"><a href="#mobile">설치 방법과 화면 보기</a></p></li><li id="dev-ios"><div class="dn"><b>iPhone · iPad <i>베타</i></b><span>iOS 16 이상</span></div><div class="dk"><span class="soon">공개 준비 중</span><a class="btn sec" data-ios hidden href="files/isle-browser-ios.ipa" download><span>앱 파일 받기</span></a></div><details data-ios hidden><summary>설치 방법</summary><ol><li>컴퓨터에 <a href="https://altstore.io">AltServer</a>를 설치하고, 안내에 따라 아이폰에 AltStore를 넣습니다.</li><li>아이폰에서 이 페이지를 열어 앱 파일을 받습니다.</li><li>AltStore의 My Apps에서 + 단추를 눌러 받은 파일을 고릅니다.</li></ol><p>App Store에 올린 앱이 아니어서 무료 Apple 계정으로는 7일마다 AltStore에서 갱신해야 합니다.</p></details></li></ul>
     </div>
   </section>
 
@@ -675,6 +683,22 @@ details p{margin:0 0 26px; color:var(--ink2); max-width:640px}
     b.before(a); b.classList.replace("pri", "sec");
   });
 
+  /* 맥 · 리눅스: 공개된 파일로 바로 잇고, 아직 공개 전이면 준비 중으로 보여 준다 */
+  const apps = [...document.querySelectorAll("[data-app]")], UA = navigator.userAgent, touch = navigator.maxTouchPoints > 1;
+  const desk = /Macintosh/.test(UA) && !touch ? "mac" : /Linux/.test(UA) && !/Android/i.test(UA) ? "linux" : "", phone = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && touch);
+  const go = (list, id, text) => list.forEach((b) => { const a = document.createElement("a"); a.className = b.className; a.href = "#dev-" + id; const t = document.createElement("span"); t.textContent = text; a.append(t); b.replaceWith(a); });
+  const soon = (id) => { const k = document.querySelector("#dev-" + id + " .dk"); k.textContent = ""; const e = document.createElement("span"); e.className = "soon"; e.textContent = "공개 준비 중"; k.append(e); };
+  fetch("https://api.github.com/repos/in875191-prog/isle-browser-apps/releases/latest").then(async (r) => {
+    if (r.status === 404) { soon("mac"); soon("linux"); return; }
+    const files = r.ok ? (await r.json()).assets || [] : [];
+    if (r.ok) { apps.forEach((a) => { const f = files.find((x) => x.name.endsWith(a.dataset.app)); if (f && /^https:\/\/github\.com\//.test(f.browser_download_url)) a.href = f.browser_download_url; else a.remove(); }); ["mac", "linux"].forEach((d) => { if (!document.querySelector("#dev-" + d + " [data-app]")) soon(d); }); }
+    if (desk && document.querySelector("#dev-" + desk + " [data-app]")) go(document.querySelectorAll("a.only-pc[data-dl]"), desk, desk === "mac" ? "Mac용 다운로드" : "Linux용 다운로드");
+  }).catch(() => {});
+  fetch("ios.json", { cache: "no-cache" }).then((r) => { if (!r.ok) return;
+    document.querySelectorAll("[data-ios]").forEach((e) => (e.hidden = false)); document.querySelector("#dev-ios .soon").hidden = true;
+    if (phone) go([...document.querySelectorAll("[data-share]")].filter((b) => !b.closest(".dock")), "ios", "iPhone 앱 받기");
+  }).catch(() => {});
+
   /* 영상은 한 번에 하나만 */
   document.addEventListener("play", (e) => document.querySelectorAll("video").forEach((o) => { if (o !== e.target) o.pause(); }), true);
   /* 기능 · 화면 구성 고르기 */
@@ -723,7 +747,7 @@ details p{margin:0 0 26px; color:var(--ink2); max-width:640px}
 /* 화면에 들어올 때 차례로 나타나기. 움직임 줄이기를 켠 기기에서는 쓰지 않는다 */
 (() => {
   if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const S = ".about .grid > div, .facts > div, .row .tx > *, .vis, .ex, .stage .top > *, .screens, .sec-head > *, .cards article, .names li, .plist > div, .mk > *, .lic2 > *, .nh, .dl .box, .faq .grid > div:first-child, details, .end .in > *, footer .cols > div, .art2, .sign, .rep";
+  const S = ".about .grid > div, .facts > div, .row .tx > *, .vis, .ex, .stage .top > *, .screens, .sec-head > *, .cards article, .names li, .plist > div, .mk > *, .lic2 > *, .nh, .dl .box, .faq .grid > div:first-child, .faq details, .grp details, .end .in > *, footer .cols > div, .art2, .sign, .rep";
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; const t = e.target; io.unobserve(t); t.classList.add("in-view"); setTimeout(() => { t.classList.remove("rv", "in-view"); t.style.removeProperty("--d"); }, 1500); }), { rootMargin: "0px 0px -8% 0px", threshold: .05 });
   document.querySelectorAll(S).forEach((e) => {
     if (e.getBoundingClientRect().top < innerHeight * .92) return;
