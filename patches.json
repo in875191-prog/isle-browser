@@ -1,5 +1,34 @@
 [
   {
+    "version": "1.5.3",
+    "date": "2026-12-24",
+    "title": "배경 영상이 본 영상 목록에 뜨던 문제 수정",
+    "body": [
+      "새 탭 배경으로 튼 유튜브 영상이 본 영상 목록에 함께 나오던 문제를 고쳤습니다.",
+      "",
+      "- 배경 영상은 본 영상 목록과 유튜브 시청 기록에 남기지 않습니다",
+      "- 이미 목록에 들어간 지금의 배경 영상은 자동으로 지웁니다"
+    ],
+    "en": {
+      "title": "Background videos no longer appear in your watched list",
+      "body": [
+        "Fixed YouTube videos used as the new tab background showing up in the watched list.",
+        "",
+        "- Background videos are kept out of the watched list and YouTube watch history",
+        "- Your current background video is removed from the list automatically"
+      ]
+    },
+    "ja": {
+      "title": "背景動画が視聴リストに表示される問題の修正",
+      "body": [
+        "新しいタブの背景に設定したYouTube動画が、見た動画のリストに表示される問題を修正しました。",
+        "",
+        "- 背景動画は、見た動画のリストとYouTubeの再生履歴に残りません",
+        "- すでにリストに入っている現在の背景動画は自動で削除されます"
+      ]
+    }
+  },
+  {
     "version": "1.5.2",
     "date": "2026-12-24",
     "title": "구글 로그인 오류 수정",
