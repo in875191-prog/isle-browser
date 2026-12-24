@@ -1,5 +1,55 @@
 [
   {
+    "version": "1.4.4",
+    "date": "2026-12-25",
+    "title": "섬 뮤직에 믹스 추가",
+    "body": [
+      "섬 뮤직이 어울리는 곡을 골라 재생목록을 만들어 줍니다.",
+      "",
+      "### 섬 뮤직",
+      "- 오늘의 믹스: 좋아요와 최근에 들은 곡을 바탕으로 매일 새 재생목록을 만듭니다",
+      "- 이 곡으로 믹스 만들기: 고른 곡과 어울리는 곡을 모읍니다",
+      "- 새로 섞기와 재생목록으로 저장",
+      "- 목록이 끝나면 비슷한 곡을 이어서 재생합니다. 대기열에서 끌 수 있습니다",
+      "",
+      "### 그 밖에",
+      "- 영어·일본어 화면에 남아 있던 한국어를 고쳤습니다",
+      "- 모바일판(Android 1.1.2, iOS 1.0.1)에도 믹스를 넣었습니다"
+    ],
+    "en": {
+      "title": "Mixes in Isle Music",
+      "body": [
+        "Isle Music now builds playlists of songs that go well together.",
+        "",
+        "### Isle Music",
+        "- Today's mix: a new playlist each day, based on songs you like and play",
+        "- Make a mix from this song: gathers songs that match the one you pick",
+        "- Remix a list, or save it as a playlist",
+        "- Similar songs keep playing when a list ends. You can turn this off in the queue",
+        "",
+        "### Also",
+        "- Fixed Korean text left in the English and Japanese screens",
+        "- Mixes are also in the mobile editions (Android 1.1.2, iOS 1.0.1)"
+      ]
+    },
+    "ja": {
+      "title": "Isleミュージックにミックスを追加",
+      "body": [
+        "Isleミュージックが、合う曲を選んで再生リストを作ります。",
+        "",
+        "### Isleミュージック",
+        "- 今日のミックス: 高評価と最近聴いた曲をもとに、毎日新しい再生リストを作ります",
+        "- この曲でミックスを作る: 選んだ曲に合う曲を集めます",
+        "- 選び直しと、再生リストとしての保存",
+        "- リストが終わると似た曲を続けて再生します。キューでオフにできます",
+        "",
+        "### その他",
+        "- 英語・日本語の画面に残っていた韓国語を直しました",
+        "- モバイル版（Android 1.1.2、iOS 1.0.1）にもミックスを追加しました"
+      ]
+    }
+  },
+  {
     "version": "1.4.3",
     "date": "2026-12-24",
     "title": "첫 공개 버전",
