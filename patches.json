@@ -1,5 +1,31 @@
 [
   {
+    "version": "1.5.2",
+    "date": "2026-12-24",
+    "title": "구글 로그인 오류 수정",
+    "body": [
+      "구글 로그인 화면에서 \"로그인할 수 없음\"이 나오던 문제를 고쳤습니다.",
+      "",
+      "- 구글 로그인 주소에 섬 브라우저의 정보를 있는 그대로 보냅니다"
+    ],
+    "en": {
+      "title": "Google sign-in fix",
+      "body": [
+        "Fixed Google sign-in showing \"Couldn't sign you in\".",
+        "",
+        "- Isle Browser now identifies itself as it is on Google's sign-in pages"
+      ]
+    },
+    "ja": {
+      "title": "Googleログインの修正",
+      "body": [
+        "Googleのログイン画面で「ログインできませんでした」と表示される問題を修正しました。",
+        "",
+        "- Googleのログインページに、Isleブラウザの情報をそのまま送るようにしました"
+      ]
+    }
+  },
+  {
     "version": "1.5.1",
     "date": "2026-12-24",
     "title": "섬 뮤직에 믹스 추가",
