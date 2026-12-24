@@ -17,11 +17,11 @@
       "category": "utilities",
       "versions": [
         {
-          "version": "1.0.0",
-          "date": "2026-12-24T02:42:44.817Z",
-          "localizedDescription": "버전 1.0.0",
+          "version": "1.0.1",
+          "date": "2026-12-24T07:06:59.082Z",
+          "localizedDescription": "버전 1.0.1",
           "downloadURL": "https://ou.isle-browser.kro.kr/files/isle-browser-ios.ipa",
-          "size": 253914,
+          "size": 256007,
           "minOSVersion": "16.0"
         }
       ],
