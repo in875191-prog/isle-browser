@@ -1,6 +1,6 @@
 [
   {
-    "version": "1.3.4",
+    "version": "1.4.3",
     "date": "2026-12-25",
     "title": "첫 공개 버전",
     "body": [
@@ -21,7 +21,12 @@
       "- Claude, ChatGPT, Gemini를 옆 칸에 여는 AI 사이드바",
       "- 새 영상, 방송, Gmail, 받은 파일을 보는 섬 패널",
       "- 가사를 함께 보는 섬 뮤직",
-      "- 한국어, 영어, 일본어 지원"
+      "- 한국어, 영어, 일본어 지원",
+      "",
+      "### 쓸 수 있는 기기",
+      "- Windows 10, 11",
+      "- Mac과 Linux (베타)",
+      "- 폰에서는 따로 만든 모바일판(베타)을 쓸 수 있습니다"
     ],
     "en": {
       "title": "First public release",
@@ -43,7 +48,12 @@
         "- An AI sidebar for Claude, ChatGPT and Gemini",
         "- Isle Panel for new videos, streams, Gmail and downloads",
         "- Isle Music with lyrics",
-        "- Korean, English and Japanese"
+        "- Korean, English and Japanese",
+        "",
+        "### Supported devices",
+        "- Windows 10, 11",
+        "- Mac and Linux (beta)",
+        "- A separate mobile edition (beta) is available for phones"
       ]
     },
     "ja": {
@@ -66,7 +76,12 @@
         "- Claude、ChatGPT、Geminiを横に開くAIサイドバー",
         "- 新しい動画、配信、Gmail、ダウンロードを見るIsleパネル",
         "- 歌詞も見られるIsleミュージック",
-        "- 韓国語、英語、日本語に対応"
+        "- 韓国語、英語、日本語に対応",
+        "",
+        "### 対応する機器",
+        "- Windows 10、11",
+        "- MacとLinux（ベータ）",
+        "- スマホでは別に作ったモバイル版（ベータ）を使えます"
       ]
     }
   }

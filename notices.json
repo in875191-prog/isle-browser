@@ -19,7 +19,11 @@
       "- 섬 패널, 섬 뮤직, 화면 분할",
       "",
       "### 받는 곳",
-      "이 사이트의 다운로드 버튼에서 받을 수 있습니다. 설치 파일의 SHA-256 값은 버전 기록에 함께 적어 두었습니다.",
+      "이 사이트의 [기기별 다운로드](index.html#devices)에서 쓰시는 기기에 맞는 파일을 받을 수 있습니다.",
+      "- Windows 10, 11",
+      "- Mac, Linux, iPhone, Android 베타",
+      "",
+      "설치 파일의 SHA-256 값은 버전 기록에 함께 적어 두었습니다. 버전마다 달라지는 점은 [패치노트](patch.html)에서 볼 수 있습니다.",
       "",
       "### 안내",
       "섬 브라우저 스텔라이브판은 스텔라이브의 공식 활동이 아닌, 팬이 만든 **비공식 프로젝트**입니다. 주식회사 스텔라이브와 제휴하거나 승인을 받지 않았으며, 비영리로만 배포합니다.",
@@ -42,7 +46,11 @@
         "- Isle Panel, Isle Music and split view",
         "",
         "### Where to get it",
-        "Use the download button on this site. The SHA-256 value of the installer is listed in the version history.",
+        "Pick the file for your device in [Downloads by device](index.html#devices).",
+        "- Windows 10, 11",
+        "- Betas for Mac, Linux, iPhone and Android",
+        "",
+        "The SHA-256 value of each file is listed in the version history. See [Patch notes](patch.html) for what changes in each version.",
         "",
         "### Please note",
         "The Isle Browser StelLive Edition is an **unofficial project** made by a fan and not an official StelLive activity. It is not affiliated with or approved by StelLive Inc. and is distributed on a non-commercial basis only.",
@@ -66,7 +74,11 @@
         "- Isleパネル、Isleミュージック、画面分割",
         "",
         "### ダウンロード",
-        "このサイトのダウンロードボタンから入手できます。インストーラーのSHA-256値はバージョン履歴に記載しています。",
+        "[機器別ダウンロード](index.html#devices)から、お使いの機器に合うファイルを入手できます。",
+        "- Windows 10、11",
+        "- Mac、Linux、iPhone、Androidのベータ版",
+        "",
+        "ファイルのSHA-256値はバージョン履歴に記載しています。バージョンごとの変更点は[パッチノート](patch.html)で確認できます。",
         "",
         "### ご案内",
         "Isle Browser StelLive版はStelLiveの公式活動ではなく、ファンが作った**非公式プロジェクト**です。株式会社StelLiveと提携しておらず、承認も受けていません。非営利でのみ配布します。",
@@ -91,7 +103,7 @@
       "- Mac과 .deb로 설치한 Linux에서는 새 버전이 나오면 알림만 뜹니다. 새 파일을 받아 다시 설치하면 적용됩니다.",
       "- 여러 기기에서 충분히 시험하지 못한 베타입니다.",
       "",
-      "iPhone판은 준비가 끝나면 같은 자리에 올라옵니다. 문제가 생기면 기기 이름과 함께 [문의하기](contact.html)로 알려 주세요."
+      "iPhone판(베타)도 같은 자리에서 받을 수 있습니다. App Store가 아니라 AltStore로 설치합니다. 문제가 생기면 기기 이름과 함께 [문의하기](contact.html)로 알려 주세요."
     ],
     "en": {
       "title": "Now on Mac and Linux (beta)",
@@ -106,7 +118,7 @@
         "- On Mac, and on Linux when installed from the .deb file, you only get a notice when a new version is out. Download and install the new file to update.",
         "- This is a beta that hasn't been tested on many devices yet.",
         "",
-        "The iPhone version will appear in the same place when it is ready. If something goes wrong, tell us through [Contact](contact.html) along with your device model."
+        "The iPhone version (beta) is available in the same place. It is installed through AltStore, not the App Store. If something goes wrong, tell us through [Contact](contact.html) along with your device model."
       ]
     },
     "ja": {
@@ -122,7 +134,7 @@
         "- Macと、.debでインストールしたLinuxでは、新しいバージョンのお知らせだけが表示されます。新しいファイルを入れ直すと更新されます。",
         "- 多くの機器ではまだ試せていないベータ版です。",
         "",
-        "iPhone版は準備ができ次第、同じ場所に公開します。問題があれば、機種名と一緒に[お問い合わせ](contact.html)からお知らせください。"
+        "iPhone版（ベータ）も同じ場所から入手できます。App StoreではなくAltStoreでインストールします。問題があれば、機種名と一緒に[お問い合わせ](contact.html)からお知らせください。"
       ]
     }
   },
@@ -202,7 +214,7 @@
       "- 방송 중인 멤버와 방송 시작 알림. 필요 없으면 설정에서 끌 수 있습니다",
       "",
       "### 받는 방법",
-      "[모바일판 안내](index.html#mobile)에서 Android 앱을 받아 설치합니다. Android 8.0 이상에서 쓸 수 있고 iPhone은 지원하지 않습니다. 스토어 밖에서 받는 앱이라 설치할 때 “이 출처 허용”을 한 번 묻습니다.",
+      "[모바일판 안내](index.html#mobile)에서 Android 앱을 받아 설치합니다. Android 8.0 이상에서 쓸 수 있습니다. iPhone판은 [기기별 다운로드](index.html#devices)에 따로 있습니다. 스토어 밖에서 받는 앱이라 설치할 때 “이 출처 허용”을 한 번 묻습니다.",
       "",
       "### 알아 두실 점",
       "- 앱을 닫아 두면 방송 알림이 15분 이상 늦을 수 있습니다.",
@@ -227,7 +239,7 @@
         "- Members who are live and stream alerts, which you can turn off in settings",
         "",
         "### How to get it",
-        "Download the Android app from the [mobile section](index.html#mobile) and install it. It needs Android 8.0 or later and is not available for iPhone. Because it comes from outside the store, Android asks once to “Allow from this source”.",
+        "Download the Android app from the [mobile section](index.html#mobile) and install it. It needs Android 8.0 or later. The iPhone version is listed separately in [Downloads by device](index.html#devices). Because it comes from outside the store, Android asks once to “Allow from this source”.",
         "",
         "### Good to know",
         "- With the app closed, stream alerts may arrive 15 minutes late or more.",
@@ -253,7 +265,7 @@
         "- 配信中のメンバーと配信開始の通知。不要なら設定でオフにできます",
         "",
         "### 入手方法",
-        "[モバイル版の案内](index.html#mobile)からAndroidアプリをダウンロードしてインストールします。Android 8.0以上で使え、iPhoneには対応していません。ストア外のアプリのため、インストール時に「この提供元を許可」を一度確認されます。",
+        "[モバイル版の案内](index.html#mobile)からAndroidアプリをダウンロードしてインストールします。Android 8.0以上で使えます。iPhone版は[機器別ダウンロード](index.html#devices)に別途あります。ストア外のアプリのため、インストール時に「この提供元を許可」を一度確認されます。",
         "",
         "### ご注意",
         "- アプリを閉じていると、配信の通知が15分以上遅れることがあります。",
