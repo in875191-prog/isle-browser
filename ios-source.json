@@ -18,10 +18,10 @@
       "versions": [
         {
           "version": "1.0.1",
-          "date": "2026-12-24T07:21:04.380Z",
+          "date": "2026-12-24T09:02:38.115Z",
           "localizedDescription": "버전 1.0.1",
           "downloadURL": "https://ou.isle-browser.kro.kr/files/isle-browser-ios.ipa",
-          "size": 256008,
+          "size": 256003,
           "minOSVersion": "16.0"
         }
       ],
