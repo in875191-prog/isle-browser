@@ -1,5 +1,92 @@
 [
   {
+    "id": "2026-12-26-source",
+    "date": "2026-12-26",
+    "tag": "안내",
+    "title": "Windows판 소스 코드를 공개합니다",
+    "body": [
+      "섬 브라우저 Windows판(스텔라이브판)의 소스 코드를 GitHub에 공개했습니다. MIT 라이선스로 누구나 보고, 고치고, 나눌 수 있습니다.",
+      "",
+      "### 이용할 때",
+      "- 저작권 표시와 라이선스 전문을 남겨 주세요",
+      "- 고쳐서 나누어 줄 때는 앱 이름과 업데이트 주소를 자기 것으로 바꿔 주세요",
+      "- 모바일판은 앱 파일만 제공합니다",
+      "",
+      "[소스 코드 보기](https://github.com/in875191-prog/isle-browser)"
+    ],
+    "en": {
+      "title": "The Windows edition is now open source",
+      "body": [
+        "The source code of Isle Browser for Windows (StelLive Edition) is now on GitHub. Under the MIT License, anyone can read, change and share it.",
+        "",
+        "### When you use it",
+        "- Keep the copyright notice and the license text",
+        "- If you share a modified version, change the app name and the update address to your own",
+        "- The mobile edition is provided as an app only",
+        "",
+        "[View the source code](https://github.com/in875191-prog/isle-browser)"
+      ]
+    },
+    "ja": {
+      "title": "Windows版のソースコードを公開しました",
+      "body": [
+        "Isle Browser Windows版（StelLiveエディション）のソースコードをGitHubで公開しました。MITライセンスのもと、誰でも閲覧、改変、再配布できます。",
+        "",
+        "### ご利用の際に",
+        "- 著作権表示とライセンス全文を残してください",
+        "- 改変版を配布する場合は、アプリ名と更新先を自分のものに変えてください",
+        "- モバイル版はアプリのみの提供です",
+        "",
+        "[ソースコードを見る](https://github.com/in875191-prog/isle-browser)"
+      ]
+    }
+  },
+  {
+    "id": "2026-12-26-mobile-pc",
+    "date": "2026-12-26",
+    "tag": "업데이트",
+    "title": "모바일판 1.1.4: 사이트를 모바일용 · PC용으로 바꿔 볼 수 있습니다",
+    "body": [
+      "Android 모바일판에서 웹사이트를 모바일용과 PC용 중에 골라 볼 수 있습니다.",
+      "",
+      "### 바뀐 점",
+      "- 메뉴(⋮)의 사이트 보기에서 모바일용 · PC용을 고르면 바로 바뀝니다",
+      "- 고른 방식은 사이트마다 기억합니다",
+      "- 설정 → 화면 → 사이트 보기 방식에서 모든 사이트의 기본값을 정할 수 있습니다",
+      "- PC용을 골라도 모바일 모양으로 나오던 사이트를 넓은 화면으로 보여 줍니다",
+      "",
+      "[다운로드](download.html)에서 받아 그대로 덮어 설치해 주세요. 의견 보내 주신 분께 감사드립니다."
+    ],
+    "en": {
+      "title": "Mobile 1.1.4: switch sites between mobile and desktop",
+      "body": [
+        "In the Android edition you can now choose to view websites in their mobile or desktop version.",
+        "",
+        "### What changed",
+        "- Choose Mobile or Desktop under View site as in the menu (⋮) and the page switches right away",
+        "- Your choice is remembered for each site",
+        "- Set the default for all sites in Settings → Display → Site version",
+        "- Sites that kept their mobile look in desktop mode are now shown on a wide page",
+        "",
+        "Get it from [Downloads](download.html) and install it over the current one. Thank you to the person who suggested this."
+      ]
+    },
+    "ja": {
+      "title": "モバイル版1.1.4: サイトをモバイル版・PC版で切り替えられます",
+      "body": [
+        "Android版で、ウェブサイトをモバイル版とPC版から選んで表示できるようになりました。",
+        "",
+        "### 変更点",
+        "- メニュー（⋮）の「サイトの表示」でモバイル版・PC版を選ぶと、すぐに切り替わります",
+        "- 選んだ方式はサイトごとに記憶されます",
+        "- 設定 → 画面 → サイトの表示方式で、すべてのサイトの初期値を決められます",
+        "- PC版を選んでもモバイルの表示のままだったサイトを、広い画面で表示します",
+        "",
+        "[ダウンロード](download.html)から入手し、そのまま上書きインストールしてください。ご意見をくださった方に感謝いたします。"
+      ]
+    }
+  },
+  {
     "id": "2026-12-26-mouse",
     "date": "2026-12-26",
     "tag": "수정",
