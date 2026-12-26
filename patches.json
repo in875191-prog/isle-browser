@@ -1,5 +1,55 @@
 [
   {
+    "version": "1.5.4",
+    "date": "2026-12-26",
+    "title": "이미지 복사 추가, 소리 · 아이콘 교체",
+    "body": [
+      "이미지를 마우스 오른쪽 단추로 눌러 바로 복사할 수 있습니다.",
+      "",
+      "- 우클릭 메뉴에 이미지 복사를 넣었습니다. 링크에 덮인 썸네일이나 게시물 사진도 됩니다",
+      "- 확장 프로그램을 추가할 때 복사해 둔 주소를 읽지 못하던 문제를 고쳤습니다",
+      "",
+      "소스 코드를 공개하면서, 다른 프로젝트에서 온 소리와 캐릭터 그림을 빼고 새로 만든 것으로 바꿨습니다.",
+      "",
+      "- 섬 패널의 알림 소리 29개를 새로 만들었습니다",
+      "- 섬 패널의 캐릭터와 옷장을 뺐습니다",
+      "- 섬 패널 아이콘을 섬 브라우저 아이콘으로 통일했습니다",
+      "- 외부 구성 요소의 라이선스 고지를 앱에 넣었습니다"
+    ],
+    "en": {
+      "title": "Copy image, new sounds and icons",
+      "body": [
+        "You can now right-click an image and copy it.",
+        "",
+        "- Added Copy image to the right-click menu. It also works on thumbnails and post photos covered by a link",
+        "- Fixed the copied address not being read when adding an extension",
+        "",
+        "Along with publishing the source code, sounds and character art that came from another project were removed and replaced with newly made ones.",
+        "",
+        "- 29 new notification sounds for the Isle panel",
+        "- Removed the character and its wardrobe from the Isle panel",
+        "- The Isle panel now uses the Isle Browser icon",
+        "- Added license notices for third-party components to the app"
+      ]
+    },
+    "ja": {
+      "title": "画像のコピーを追加、音・アイコンの差し替え",
+      "body": [
+        "画像を右クリックして、そのままコピーできるようになりました。",
+        "",
+        "- 右クリックメニューに「画像をコピー」を追加しました。リンクに覆われたサムネイルや投稿の写真でも使えます",
+        "- 拡張機能の追加時に、コピーしたアドレスを読み取れない問題を修正しました",
+        "",
+        "ソースコードの公開にあわせて、ほかのプロジェクト由来の音とキャラクター画像を取り除き、新しく作ったものに差し替えました。",
+        "",
+        "- Isleパネルの通知音29個を新しく作りました",
+        "- Isleパネルのキャラクターと衣装を取り除きました",
+        "- IsleパネルのアイコンをIsle Browserのアイコンに統一しました",
+        "- 外部コンポーネントのライセンス表示をアプリに追加しました"
+      ]
+    }
+  },
+  {
     "version": "1.5.3",
     "date": "2026-12-24",
     "title": "배경 영상이 본 영상 목록에 뜨던 문제 수정",

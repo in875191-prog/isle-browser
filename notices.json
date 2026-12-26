@@ -1,5 +1,62 @@
 [
   {
+    "id": "2026-12-26-pc-look",
+    "date": "2026-12-26",
+    "tag": "업데이트",
+    "title": "모바일판 1.1.5: PC판과 같은 화면, 이미지 복사",
+    "body": [
+      "Android 모바일판을 PC판과 같은 모습으로 쓸 수 있습니다. 태블릿이나 모니터처럼 넓은 화면에서는 자동으로 바뀝니다.",
+      "",
+      "### PC판 화면",
+      "- 왼쪽에 주소창, 앱, 탭, 날씨, 이번 주 달력이 나옵니다",
+      "- 위쪽에서 음악, 화면 나누기, 배경화면, 다운로드, AI를 바로 엽니다",
+      "- 폰에서는 메뉴에서 켤 수 있고, 왼쪽 막대는 필요할 때만 펼칩니다",
+      "- 바꾸는 곳: 메뉴의 PC판 화면으로 쓰기, 또는 설정 → 화면 → 화면 방식",
+      "",
+      "### 이미지 복사",
+      "- 이미지를 길게 누르거나 마우스 오른쪽 단추로 누르면 이미지 복사를 고를 수 있습니다",
+      "- PC판에는 1.5.4부터 들어갑니다",
+      "",
+      "[다운로드](download.html)에서 받아 그대로 덮어 설치해 주세요."
+    ],
+    "en": {
+      "title": "Mobile 1.1.5: the PC edition's look, and image copy",
+      "body": [
+        "The Android edition can now look like the PC edition. On wide screens such as tablets and monitors it switches automatically.",
+        "",
+        "### PC layout",
+        "- The address bar, apps, tabs, weather and this week's calendar are on the left",
+        "- Music, split view, wallpaper, downloads and AI open from the top",
+        "- On a phone you can turn it on from the menu, and the left bar opens only when needed",
+        "- Where to switch: Use the desktop layout in the menu, or Settings → Display → Layout",
+        "",
+        "### Copy image",
+        "- Long-press an image, or right-click it with a mouse, and choose Copy image",
+        "- The PC edition gets this from 1.5.4",
+        "",
+        "Get it from [Downloads](download.html) and install it over the current one."
+      ]
+    },
+    "ja": {
+      "title": "モバイル版1.1.5: PC版と同じ画面、画像のコピー",
+      "body": [
+        "Android版をPC版と同じ見た目で使えるようになりました。タブレットやモニターなどの広い画面では自動で切り替わります。",
+        "",
+        "### PC版の画面",
+        "- 左にアドレスバー、アプリ、タブ、天気、今週のカレンダーが並びます",
+        "- 上から音楽、画面分割、背景、ダウンロード、AIをすぐに開けます",
+        "- スマホではメニューからオンにでき、左のバーは必要なときだけ開きます",
+        "- 切り替え: メニューの「PC版の画面で使う」、または設定 → 画面 → 画面レイアウト",
+        "",
+        "### 画像のコピー",
+        "- 画像を長押しするか、マウスで右クリックすると「画像をコピー」を選べます",
+        "- PC版は1.5.4から使えます",
+        "",
+        "[ダウンロード](download.html)から入手し、そのまま上書きインストールしてください。"
+      ]
+    }
+  },
+  {
     "id": "2026-12-26-source",
     "date": "2026-12-26",
     "tag": "안내",
