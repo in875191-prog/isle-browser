@@ -1,5 +1,37 @@
 [
   {
+    "version": "1.5.7",
+    "date": "2026-12-27",
+    "title": "유튜브 등에서 스크롤이 끊기던 문제 수정",
+    "body": [
+      "유튜브처럼 무거운 사이트에서 스크롤이 멈칫거리던 문제를 고쳤습니다.",
+      "",
+      "- 페이지가 바쁠 때 휠을 굴려도 화면이 한참 뒤에 움직이던 문제를 고쳤습니다. 모든 사이트에 해당합니다",
+      "- 유튜브 영상 조각을 확인 과정 없이 바로 불러옵니다",
+      "- 탭 목록은 달라진 것이 있을 때만 다시 그립니다"
+    ],
+    "en": {
+      "title": "Fixed choppy scrolling on YouTube and other sites",
+      "body": [
+        "Fixed scrolling that stalled on heavy sites such as YouTube.",
+        "",
+        "- When a page was busy, the screen moved long after you turned the wheel. This is fixed on every site",
+        "- YouTube video data now loads directly, without an extra check",
+        "- The tab list is redrawn only when something changes"
+      ]
+    },
+    "ja": {
+      "title": "YouTubeなどでスクロールがカクつく問題を修正",
+      "body": [
+        "YouTubeのような重いサイトで、スクロールが引っかかる問題を修正しました。",
+        "",
+        "- ページが忙しいときにホイールを回しても、画面がしばらく動かなかった問題を修正しました。すべてのサイトが対象です",
+        "- YouTubeの映像データを、確認の処理をはさまずに直接読み込みます",
+        "- タブ一覧は、変化があったときだけ描き直します"
+      ]
+    }
+  },
+  {
     "version": "1.5.6",
     "date": "2026-12-27",
     "title": "더 가볍고 빠르게",
