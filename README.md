@@ -107,7 +107,7 @@ npm run dist
 
 `npm start`는 바로 실행, `npm run dist`는 `dist` 폴더에 Windows 설치 파일을 만듭니다.
 
-> 고쳐서 나누어 주실 때는 `package.json`의 `build.appId`, `build.productName`, `build.publish`를 자기 것으로 바꿔 주세요. 그대로 두면 섬 브라우저를 덮어쓰고, 섬 브라우저의 업데이트를 받게 됩니다.
+> 이 소스에는 GitHub에서 자동으로 빌드하거나 릴리스를 올리는 설정이 없습니다. 직접 만든 앱은 섬 브라우저의 업데이트를 받지 않습니다. 고쳐서 나누어 주실 때는 섬 브라우저를 덮어쓰지 않도록 `package.json`의 `build.appId`와 `build.productName`을 자기 것으로 바꿔 주세요.
 
 ## 의견 보내기 · 문의
 
