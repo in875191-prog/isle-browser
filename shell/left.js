@@ -6,10 +6,11 @@ const api = window.isle;
 let state = { tabs: [], activeId: 0, leftOpen: false };
 function isSpecial(u) { return /^chrome-extension:.*newtab\.html|shell\/(newtab|music|stellive)\.html/.test(u || ""); }
 function isSettings(u) { return /shell\/settings\.html/.test(u || ""); }
+let listKey = "";
 function render() {
-  const list = $("#tabList");
-  list.textContent = "";
-  for (const t of state.tabs) {
+  const list = $("#tabList"), k = JSON.stringify([state.tabs, state.activeId]), same = k === listKey; listKey = k;
+  if (!same) list.textContent = ""; // 달라진 것이 있을 때만 다시 그린다 (불러오는 중에 누른 것이 사라지지 않게)
+  for (const t of same ? [] : state.tabs) {
     const d = document.createElement("div");
     d.className = "tab" + (t.id === state.activeId ? " on" : "") + (t.sleeping ? " sleep" : "") + (t.loading ? " load" : "");
     const fv = t.favicon && !t.loading ? Object.assign(document.createElement("img"), { src: t.favicon }) : Object.assign(document.createElement("span"), { className: "fv", textContent: t.loading ? "" : "•" });

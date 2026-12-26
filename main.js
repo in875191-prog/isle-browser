@@ -23,7 +23,6 @@ try { if (JSON.parse(require("fs").readFileSync(require("path").join(app.getPath
 app.commandLine.appendSwitch("disable-features", "CalculateNativeWinOcclusion,HardwareMediaKeyHandling,MediaRouter,Translate,OptimizationHints,AutofillServerCommunication,InterestFeedContentSuggestions");
 app.commandLine.appendSwitch("enable-features", "BackForwardCache,ParallelDownloading");
 app.commandLine.appendSwitch("enable-gpu-rasterization");
-app.commandLine.appendSwitch("js-flags", "--max-lazy");
 if (ENV.ISLE_T14 || ENV.ISLE_T15 || ENV.ISLE_T16 || ENV.ISLE_MU || ENV.ISLE_SHOTS || ENV.ISLE_DEMO) { app.commandLine.appendSwitch("host-resolver-rules", "MAP *.youtube.com 127.0.0.1:9443,MAP accounts.google.com 127.0.0.1:9443,MAP chzzk.naver.com 127.0.0.1:9443,MAP i.ytimg.com 127.0.0.1:9443"); app.commandLine.appendSwitch("ignore-certificate-errors"); app.commandLine.appendSwitch("no-proxy-server"); }
 app.commandLine.appendSwitch("autoplay-policy", "no-user-gesture-required");
 // 백그라운드 탭 절전은 탭마다 따로 정한다 (throttleTabs)
@@ -286,6 +285,8 @@ function swapView(tab, url) {
 function loadInTab(tab, url) { if (needSwap(tab.view.webContents, url)) swapView(tab, url); else tab.view.webContents.loadURL(url).catch(() => {}); }
 function makeView(url) {
   const view = new WebContentsView({ webPreferences: { preload: path.join(__dirname, "preload-page.js"), sandbox: true, contextIsolation: true, spellcheck: true, session: sessionFor(url) } });
+  // Ctrl+휠 확대: 브라우저가 알려 주는 신호를 쓴다. 페이지에 휠 감지를 걸면 바쁜 사이트에서 스크롤이 멈춘다
+  const zw = view.webContents; let zt = 0; zw.on("zoom-changed", (_e, d) => { if (zw.isDestroyed() || Date.now() - zt < 50) return; zt = Date.now(); setZoom(zw, zw.getZoomFactor() + (d === "in" ? 0.1 : -0.1)); });
   const wc = view.webContents;
   setPopupHandler(wc);
   return { view, wc, url };
@@ -643,7 +644,9 @@ function installNet(ses = session.defaultSession) {
   const bgWatch = (d) => { if (!/^https:\/\/[\w.-]*youtube\.com\/api\/stats\/(playback|delayplay|watchtime)\b/.test(d.url)) return false; try { for (let f = d.frame; f; f = f.parent) if (String(f.name).startsWith("isle-bg")) return true; } catch {} return false; };
   // 치지직 낮은 화질 → 최고 화질 (lib/chzq.js)
   const chzPick = require("./lib/chzq.js").make(async (u) => { const c = new AbortController(), t = setTimeout(() => c.abort(), 2500); try { const r = await ses.fetch(u, { signal: c.signal, headers: { Referer: "https://chzzk.naver.com/" } }); return r.ok ? await r.text() : null; } finally { clearTimeout(t); } });
+  const VIDEO = /^https:\/\/[\w.-]+\.googlevideo\.com\/videoplayback/;
   wr.onBeforeRequest({ urls: ["<all_urls>"] }, (d, cb) => {
+    if (VIDEO.test(d.url)) return cb({}); // 유튜브 영상 조각은 바로 보낸다
     if (bgWatch(d)) return cb({ cancel: true });
     if (settings.chzzkMax !== false && /chunklist[^/]*\.m3u8/.test(d.url) && fromChzzk(d)) return void chzPick(d.url).then((u) => cb(u ? { redirectURL: u } : {}), () => cb({}));
     // 치지직은 광고 요청이 막히면 '광고 차단' 안내를 띄운다 — 요청은 통과시키고 광고 응답만 crackle 이 광고 없는 응답으로 바꾼다
@@ -666,7 +669,8 @@ function installNet(ses = session.defaultSession) {
     if (h["sec-ch-ua-platform"]) h["sec-ch-ua-platform"] = '"Windows"';
     cb({ requestHeaders: h });
   });
-  wr.onHeadersReceived({ urls: ["<all_urls>"] }, (d, cb) => {
+  // 문서 응답만 본다. 영상 조각 · 그림 · 스크립트까지 모두 거치면 요청마다 늦어진다
+  wr.onHeadersReceived({ urls: ["<all_urls>"], types: ["mainFrame", "subFrame"] }, (d, cb) => {
     // 내려받는 파일(첨부 · 실행 파일 등) 응답은 손대지 않는다 — 헤더를 고치면 ERR_INVALID_RESPONSE 로 다운로드가 깨진다
     const h = d.responseHeaders || {}, hv = (k) => { for (const x of Object.keys(h)) if (x.toLowerCase() === k) return String((h[x] || [])[0] || ""); return ""; };
     if (/attachment/i.test(hv("content-disposition")) || /^application\/(octet-stream|x-msdownload|x-msi|zip|x-zip-compressed|x-7z-compressed|x-rar)/i.test(hv("content-type")) || /(^|\.)githubusercontent\.com$/i.test(hnOf(d.url))) return cb({});
@@ -1074,7 +1078,6 @@ function ipc() {
   on("ai:abort", (id) => { aborters.get(id)?.abort(); });
   on("yt:seek", (sec) => active()?.view?.webContents.executeJavaScript(`(()=>{const v=document.querySelector('video');if(v){v.currentTime=${Number(sec) || 0};v.play&&v.play()}})()`));
   on("yt:is", () => /(^|\.)youtube\.com$/.test(new URL(active()?.url || "about:blank").hostname));
-  ipcMain.on("zoom:wheel", (e, dy) => { const w = e.sender; if (w && !w.isDestroyed()) setZoom(w, w.getZoomFactor() + (dy < 0 ? 0.1 : -0.1)); });
   ipcMain.on("flags", (e) => { e.returnValue = { ytAdskip: settings.ytAdskip, chzzkMax: settings.chzzkMax, music: tabs.some((t) => t.music && t.view && t.view.webContents === e.sender), shellBase: require("url").pathToFileURL(path.join(__dirname, "shell")).href + "/", extId, edition: EDITION, animMusic: settings.animMusic !== false }; });
 }
 

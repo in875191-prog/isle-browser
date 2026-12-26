@@ -316,6 +316,3 @@ try {
     });
   }
 } catch {}
-
-// Ctrl+휠로 사이트 크기 조절 (사이트마다 기억)
-try { addEventListener("wheel", (e) => { if (e.ctrlKey) { e.preventDefault(); ipcRenderer.send("zoom:wheel", e.deltaY); } }, { passive: false, capture: true }); } catch {}
