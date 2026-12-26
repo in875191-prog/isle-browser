@@ -1,5 +1,37 @@
 [
   {
+    "version": "1.5.5",
+    "date": "2026-12-27",
+    "title": "치지직 최고 화질 보강",
+    "body": [
+      "치지직에서 최고 화질로 고정되지 않고 480p로 나오는 경우를 줄였습니다.",
+      "",
+      "- 낮은 화질로 재생하려고 하면, 그 방송의 1080p나 720p로 바꿔 재생합니다",
+      "- 더 높은 화질이 없는 방송은 원래 화질 그대로 재생합니다",
+      "- 설정에서 치지직 최고 화질을 끄면 함께 꺼집니다"
+    ],
+    "en": {
+      "title": "More reliable best quality on CHZZK",
+      "body": [
+        "CHZZK streams are less likely to fall back to 480p instead of the best quality.",
+        "",
+        "- When the player asks for a lower quality, the stream's 1080p or 720p version is played instead",
+        "- Streams without a higher quality play as they are",
+        "- Turning off CHZZK best quality in Settings turns this off too"
+      ]
+    },
+    "ja": {
+      "title": "CHZZKの最高画質を強化",
+      "body": [
+        "CHZZKで最高画質に固定されず、480pで再生されるケースを減らしました。",
+        "",
+        "- 低い画質で再生しようとすると、その配信の1080pまたは720pに切り替えて再生します",
+        "- より高い画質がない配信は、そのままの画質で再生します",
+        "- 設定でCHZZKの最高画質をオフにすると、この機能もオフになります"
+      ]
+    }
+  },
+  {
     "version": "1.5.4",
     "date": "2026-12-26",
     "title": "이미지 복사 추가, 소리 · 아이콘 교체",
