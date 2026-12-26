@@ -6,7 +6,7 @@ const ENV = require("electron").app.isPackaged ? {} : process.env;
 const EDITION = (() => { if (ENV.ISLE_LITE) return "lite"; try { return require("./package.json").isleEdition || "full"; } catch { return "full"; } })();
 const LITE = EDITION === "lite";
 const MAC = process.platform === "darwin", LINUX = process.platform === "linux";
-const { net, nativeTheme, app, BrowserWindow, WebContentsView, ipcMain, session, Menu, shell, safeStorage, dialog, clipboard, Notification, nativeImage } = require("electron");
+const { net, nativeTheme, app, BrowserWindow, WebContentsView, ipcMain, session, Menu, shell, safeStorage, dialog, clipboard, ClipboardItem, Notification, nativeImage } = require("electron");
 const path = require("path");
 const fs = require("fs");
 const crx = require("./lib/crx");
@@ -563,8 +563,25 @@ function onKey(input, e) {
 }
 
 // ── 우클릭 메뉴 (선택한 글 → AI) ────────────────────────────
-function pageMenu(tab, p) {
-  const wc = tab.view.webContents;
+/** 글자나 단추에 덮인 그림(썸네일 · 게시물 사진)도 찾는다: 누른 자리 아래에 있는 그림의 주소 */
+const IMG_UNDER = (x, y) => `(()=>{for(const e of document.elementsFromPoint(${x},${y})){const r=e.getBoundingClientRect();if(r.width<48||r.height<48)continue;if(e.tagName==="IMG"&&(e.currentSrc||e.src))return e.currentSrc||e.src;const m=/url\\(["']?(https?:[^"')]+)/.exec(getComputedStyle(e).backgroundImage);if(m&&e!==document.body&&e!==document.documentElement&&r.width<innerWidth*.95)return m[1]}return ""})()`;
+/** 그림을 클립보드로. 원본을 받아 PNG 로 넣고, 받지 못하면(blob · SVG …) 화면에 보이는 것을 그대로 복사한다 */
+async function copyImage(wc, p, src, direct) {
+  try {
+    const r = await wc.session.fetch(src, { credentials: "include", headers: { Referer: wc.getURL() } }); if (!r.ok) throw new Error("http " + r.status);
+    const b = Buffer.from(await r.arrayBuffer()); if (b.length > 40e6) throw new Error("size");
+    let im = nativeImage.createFromBuffer(b); // PNG · JPEG 는 바로, WebP · AVIF 는 화면 엔진으로 푼다
+    if (im.isEmpty()) im = nativeImage.createFromDataURL(await shellWC.executeJavaScript(`(async()=>{const u=Uint8Array.from(atob(${JSON.stringify(b.toString("base64"))}),c=>c.charCodeAt(0)),i=await createImageBitmap(new Blob([u])),c=document.createElement("canvas");c.width=i.width;c.height=i.height;c.getContext("2d").drawImage(i,0,0);return c.toDataURL("image/png")})()`));
+    if (im.isEmpty()) throw new Error("decode");
+    await clipboard.write([new ClipboardItem({ "image/png": new Blob([im.toPNG()], { type: "image/png" }) })]); return true;
+  } catch (e) { if (direct && !wc.isDestroyed()) { wc.copyImageAt(p.x, p.y); return true; }
+    dialog.showMessageBox(win, { type: "info", message: "이 이미지는 복사하지 못했어요.", detail: "사이트가 막아 둔 이미지일 수 있어요. 이미지 저장을 써 보세요." }).catch(() => {}); return false; }
+}
+async function pageMenu(tab, p) {
+  const wc = tab.view.webContents, direct = p.mediaType === "image" && !!p.srcURL && p.hasImageContents !== false;
+  let img = p.mediaType === "image" ? p.srcURL : "";
+  if (!img && /^(none|image)$/.test(p.mediaType) && !p.isEditable && !(p.selectionText || "").trim()) try { const z = wc.getZoomFactor() || 1; img = await Promise.race([wc.executeJavaScript(IMG_UNDER(p.x / z, p.y / z)), new Promise((ok) => setTimeout(ok, 250, ""))]) || ""; } catch {}
+  if (wc.isDestroyed()) return;
   const items = [];
   const sel = (p.selectionText || "").trim();
   if (sel) {
@@ -573,7 +590,7 @@ function pageMenu(tab, p) {
     items.push({ label: "복사", role: "copy" }, { label: `"${sel.slice(0, 18)}${sel.length > 18 ? "…" : ""}" 검색`, click: () => createTab(settings.searchEngine.replace("%s", encodeURIComponent(sel)), true) }, { type: "separator" });
   }
   if (p.linkURL) items.push({ label: "새 탭에서 링크 열기", click: () => createTab(p.linkURL, false) }, { label: "링크 주소 복사", click: () => clipboard.writeText(p.linkURL) }, { type: "separator" });
-  if (p.mediaType === "image") items.push({ label: "새 탭에서 이미지 열기", click: () => createTab(p.srcURL, true) }, { label: "이미지 주소 복사", click: () => clipboard.writeText(p.srcURL) }, { label: "이미지 저장", click: () => wc.downloadURL(p.srcURL) }, { type: "separator" });
+  if (img) items.push({ label: "이미지 복사", click: () => { void copyImage(wc, p, img, direct); } }, { label: "이미지 저장", click: () => wc.downloadURL(img) }, { label: "이미지 주소 복사", click: () => clipboard.writeText(img) }, { label: "새 탭에서 이미지 열기", click: () => createTab(img, true) }, { type: "separator" });
   if (p.isEditable) items.push({ role: "cut", label: "잘라내기" }, { role: "copy", label: "복사" }, { role: "paste", label: "붙여넣기" }, { role: "selectAll", label: "전체 선택" }, { type: "separator" });
   if (!sel && !p.linkURL && !p.isEditable) items.push({ label: "뒤로", enabled: wc.navigationHistory.canGoBack(), click: () => wc.navigationHistory.goBack() }, { label: "앞으로", enabled: wc.navigationHistory.canGoForward(), click: () => wc.navigationHistory.goForward() }, { label: "새로고침", click: () => wc.reload() }, { type: "separator" });
   if (p.linkURL) items.unshift({ label: "링크를 옆 화면에서 열기", click: () => openLinkSplit(p.linkURL) }, { type: "separator" });
@@ -998,7 +1015,7 @@ function ipc() {
   });
   on("ext:store", async (text) => {
     let id = crx.idFrom(text);
-    if (!id) { try { id = crx.idFrom(clipboard.readText()); } catch {} } // 입력칸이 비었거나 붙여넣기가 안 됐으면 클립보드에서 찾는다
+    if (!id) { try { id = crx.idFrom(await clipboard.readText()); } catch {} } // 입력칸이 비었거나 붙여넣기가 안 됐으면 클립보드에서 찾는다
     if (!id) return { ok: false, msg: "웹스토어 주소나 확장 ID(영문 32자)를 넣어 주세요" };
     try {
       const ver = process.versions.chrome;

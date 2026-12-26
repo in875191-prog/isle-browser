@@ -1240,7 +1240,10 @@
 "↻ 새로 섞기": "↻ Remix",
 "비슷한 곡 이어서 재생": "Keep playing similar songs",
 "목록이 끝나면 어울리는 곡을 찾아 이어 틀어요": "When the list ends, matching songs keep playing",
-"이어서 틀 곡을 찾지 못했어요": "Couldn't find a song to play next"
+"이어서 틀 곡을 찾지 못했어요": "Couldn't find a song to play next",
+"이미지 복사": "Copy image",
+"이 이미지는 복사하지 못했어요.": "This image couldn't be copied.",
+"사이트가 막아 둔 이미지일 수 있어요. 이미지 저장을 써 보세요.": "The site may be blocking it. Try saving the image instead."
 },
 "p": [
 [
