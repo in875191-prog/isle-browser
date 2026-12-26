@@ -1,0 +1,76 @@
+/* 섬 브라우저 공통 디자인 시스템 — 토큰 · 버튼 · 칩 · 스위치 · 스크롤바 */
+:root {
+  --bg: #eceef4; --surface: #ffffff; --raised: #f4f5f9; --hover: rgba(24,26,48,.06); --press: rgba(24,26,48,.1);
+  --ink: #15161d; --dim: #646a7d; --faint: #9a9fb1; --line: #e1e4ee;
+  --acc: #5b4df0; --acc-ink: #fff; --acc-soft: #ebe9ff; --acc-line: #cfcaff;
+  --danger: #e5484d; --danger-soft: #fdecec; --ok: #139a62; --ok-soft: #e2f6ec; --warn: #b8660a; --warn-soft: #fff1de; --live: #ff3b5c;
+  --r1: 8px; --r2: 12px; --r3: 16px;
+  --sh1: 0 1px 2px rgba(20,22,40,.06); --sh2: 0 1px 2px rgba(20,22,40,.06), 0 10px 30px rgba(20,22,40,.12);
+  --font: "Pretendard Variable", "Pretendard", "Segoe UI Variable", "Malgun Gothic", system-ui, sans-serif;
+  --ease: cubic-bezier(.2,.7,.2,1);
+  /* 옛 이름 호환 */
+  --card: var(--surface); --acc2: var(--acc-soft); --glass: var(--raised); --fg: var(--ink); --mut: var(--dim); --bd: var(--line); --hv: var(--hover); --ac: var(--acc);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e0f14; --surface: #171920; --raised: #1e2029; --hover: rgba(255,255,255,.07); --press: rgba(255,255,255,.12);
+    --ink: #eceef5; --dim: #9ba0b3; --faint: #6b7085; --line: #2a2d3a;
+    --acc: #8f84ff; --acc-ink: #0e0f14; --acc-soft: #25234a; --acc-line: #3d3a78;
+    --danger: #ff6b70; --danger-soft: #3a1f23; --ok: #3fd391; --ok-soft: #14301f; --warn: #f0a24a; --warn-soft: #36270f;
+    --sh2: 0 1px 2px rgba(0,0,0,.4), 0 14px 36px rgba(0,0,0,.5);
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; font: 13px/1.5 var(--font); color: var(--ink); -webkit-font-smoothing: antialiased; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { border: 0; background: none; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+::selection { background: var(--acc-soft); }
+.ico { display: block; flex: none; }
+
+/* 아이콘 버튼 */
+.ibtn { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: var(--r1); color: var(--dim); transition: background-color .15s var(--ease), color .15s var(--ease), transform .1s; }
+.ibtn:hover { background: var(--hover); color: var(--ink); }
+.ibtn:active { transform: scale(.94); background: var(--press); }
+.ibtn.on { background: var(--acc-soft); color: var(--acc); }
+.ibtn:disabled { opacity: .3; pointer-events: none; }
+/* 버튼 */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 13px; border-radius: var(--r1); background: var(--raised); color: var(--ink); font-weight: 600; font-size: 12.5px; border: 1px solid var(--line); transition: background-color .15s var(--ease), border-color .15s, color .15s, transform .1s; white-space: nowrap; }
+.btn:hover { background: var(--hover); }
+.btn:active { transform: scale(.97); }
+.btn.pri { background: var(--acc); border-color: var(--acc); color: var(--acc-ink); }
+.btn.pri:hover { filter: brightness(1.06); }
+.btn.soft { background: var(--acc-soft); border-color: transparent; color: var(--acc); }
+.btn.danger { background: var(--danger-soft); border-color: transparent; color: var(--danger); }
+.btn.on { background: var(--acc-soft); border-color: var(--acc-line); color: var(--acc); }
+/* 세그먼트 */
+.seg { display: inline-flex; gap: 2px; padding: 2px; border-radius: 10px; background: var(--raised); border: 1px solid var(--line); }
+.seg button { height: 26px; padding: 0 11px; border-radius: 8px; color: var(--dim); font-weight: 600; font-size: 12px; transition: background-color .15s, color .15s; }
+.seg button.on { background: var(--surface); color: var(--ink); box-shadow: var(--sh1); }
+/* 칩 */
+.chip { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 11px; border-radius: 99px; background: var(--raised); border: 1px solid var(--line); color: var(--dim); font-weight: 600; font-size: 12px; }
+button.chip:hover { color: var(--ink); background: var(--hover); }
+.pill { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 99px; background: var(--acc-soft); color: var(--acc); font-size: 12px; font-weight: 700; }
+.pill.ok { background: var(--ok-soft); color: var(--ok); } .pill.no { background: var(--warn-soft); color: var(--warn); }
+/* 스위치 */
+.sw { position: relative; width: 40px; height: 24px; flex: none; }
+.sw input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; z-index: 1; }
+.sw i { position: absolute; inset: 0; border-radius: 99px; background: var(--faint); opacity: .55; transition: background-color .18s, opacity .18s; }
+.sw i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .18s var(--ease); }
+.sw input:checked + i { background: var(--acc); opacity: 1; }
+.sw input:checked + i::after { transform: translateX(16px); }
+/* 입력 */
+.field, input[type=text], input[type=password], select, textarea.field { height: 34px; padding: 0 11px; border: 1px solid var(--line); border-radius: var(--r1); background: var(--raised); outline: 0; transition: border-color .15s, background-color .15s, box-shadow .15s; }
+textarea.field { height: auto; padding: 8px 11px; }
+.field:focus, input[type=text]:focus, input[type=password]:focus, select:focus, textarea.field:focus { border-color: var(--acc); background: var(--surface); box-shadow: 0 0 0 3px var(--acc-soft); }
+select option { background: var(--surface); color: var(--ink); }
+kbd, code.k { font: 600 11.5px var(--font); padding: 1px 7px; border-radius: 6px; background: var(--raised); border: 1px solid var(--line); color: var(--dim); }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--line); border-radius: 10px; border: 3px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background: var(--faint); border: 3px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* 설정 → 애니메이션: 화면 전환 효과 끄기 */
+html.noanim *, html.noanim *::before, html.noanim *::after { transition: none !important; animation-duration: 0s !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }

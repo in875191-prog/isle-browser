@@ -1,0 +1,89 @@
+/* 섬 브라우저 패널 디자인 2 — 얼굴 자리 없애기 · 앱 타일 · 깔끔한 카드 (브라우저 전용) */
+html.panel, html.panel body { background: #eef0f5 !important; }
+html.panel #app { padding-top: 4px; }
+html.panel #bot, html.panel #bot-glow, html.panel #bot-hit { display: none !important; }
+
+/* 얼굴이 있던 왼쪽 빈자리 없애기 */
+html.panel .body > :first-child, html.panel .yt-body > :first-child, html.panel .yt-body.watching > .top,
+html.panel .approval-body > .who, html.panel .approval-body > .title { margin-left: 0 !important; }
+html.panel .home-body { padding: 18px 18px 16px !important; }
+
+/* 머리 */
+html.panel #header { height: 40px; flex-basis: 40px; }
+html.panel .hstat { height: 26px; padding: 0 10px; border-radius: 99px; background: #fff; border: 1px solid rgba(24,26,48,.08); font-size: 11.5px; font-weight: 600; color: #646a7d; gap: 6px; }
+html.panel .header-actions button { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; color: #646a7d; }
+html.panel .header-actions button:hover { background: rgba(24,26,48,.06); color: #15161d; }
+
+/* 카드 */
+html.panel .card { border-radius: 20px; background: #fff; border: 1px solid rgba(24,26,48,.07); box-shadow: 0 1px 2px rgba(20,22,40,.04), 0 8px 22px rgba(20,22,40,.05); }
+html.panel .card.wash::after { display: none !important; }
+
+/* 개요: 인사 카드 먼저, 그 아래 앱 */
+html.panel .overview { gap: 10px !important; }
+html.panel .overview > .left { order: 1; min-height: 0 !important; }
+html.panel .overview > .right { order: 2; padding: 14px 10px 12px !important; }
+html.panel .home-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+html.panel .hh-dot { display: none !important; }
+html.panel .hh-title { font-size: 19px; font-weight: 800; letter-spacing: -.02em; flex-basis: 100%; }
+html.panel .hh-sub { font-size: 12px; color: #8a8fa3; }
+html.panel .clear-all { margin-left: auto; }
+html.panel .ticker-row.muted { margin-top: 6px; padding: 12px 14px; border-radius: 14px; background: #f5f6fa; color: #8a8fa3; font-size: 12.5px; line-height: 1.55; }
+
+/* 앱: 그림자 원반 · 앨범 대신 둥근 네모 아이콘 타일 */
+html.panel .bench-stage > svg, html.panel .bench, html.panel .stage > svg { display: none !important; }
+html.panel .orbit { position: static !important; display: grid !important; grid-template-columns: repeat(5, 1fr); gap: 4px; height: auto !important; }
+html.panel .orb, html.panel .bench-stage .orb { position: relative !important; left: auto !important; bottom: auto !important; top: auto !important; width: auto !important; margin: 0 !important; padding: 8px 0 6px; gap: 8px !important; border-radius: 16px; animation: none !important; transform: none !important; }
+html.panel .orb:hover { background: #f5f6fa; }
+html.panel .orb-disc, html.panel .bench-stage .orb-disc { width: 48px !important; height: 48px !important; border-radius: 15px !important; background: var(--c) !important; box-shadow: 0 6px 14px color-mix(in srgb, var(--c) 32%, transparent), inset 0 1px 0 rgba(255,255,255,.35) !important; transform: none !important; }
+html.panel .orb:hover .orb-disc { transform: translateY(-2px) !important; box-shadow: 0 10px 20px color-mix(in srgb, var(--c) 40%, transparent), inset 0 1px 0 rgba(255,255,255,.35) !important; }
+html.panel .orb-disc::before, html.panel .orb-disc::after, html.panel .orb::before, html.panel .orb::after, html.panel .orb-disc .mini::before, html.panel .orb-disc .mini::after { display: none !important; content: none !important; }
+html.panel .orb-disc .mini, html.panel .orb-disc .mini.plain { background: transparent !important; box-shadow: none !important; border: 0 !important; width: 24px !important; height: 24px !important; display: grid !important; place-items: center; color: #fff; }
+html.panel .orb-disc .mini svg { width: 22px; height: 22px; color: #fff; fill: currentColor; }
+html.panel .orb[aria-label="치지직"] .mini:empty::before { content: "치" !important; display: block !important; font: 900 17px var(--font); color: #0b2a1e; }
+html.panel .orb[aria-label="치지직"] .orb-disc { background: #00e08f !important; }
+html.panel .orb[aria-label="메일"] .mini:empty::before { content: "✉" !important; display: block !important; font: 700 19px var(--font); color: #fff; }
+html.panel .orb-lb { font-size: 11.5px !important; font-weight: 600 !important; color: #3a3d4d !important; }
+html.panel .orb .pill-count { box-shadow: 0 0 0 2px #fff; }
+html.panel .orb [class*="star"], html.panel .orb .fav { display: none !important; }
+
+/* 칩 · 버튼 공통 */
+html.panel .chip { border-radius: 99px; }
+html.panel .chip.on { background: #15161d; color: #fff; border-color: #15161d; }
+html.panel .home-head { height: auto !important; flex: 0 0 auto !important; }
+html.panel .seg button.on { color: #15161d !important; }
+html.panel .seg { border-radius: 12px; }
+html.panel .seg button { border-radius: 9px; }
+
+/* ── 효율 개선: 홈→앱→뒤로 대신, 위에 항상 보이는 탭으로 바로 이동 ── */
+html.panel #header { flex-wrap: wrap; height: auto !important; flex: 0 0 auto !important; row-gap: 8px; margin: 0 -2px 8px !important; padding-top: 2px; }
+html.panel .tabs { order: 3; flex: 1 1 100%; display: grid !important; grid-template-columns: repeat(5, 1fr); gap: 2px !important; padding: 4px !important; background: #fff; border: 1px solid rgba(24,26,48,.07); border-radius: 14px; box-shadow: 0 1px 2px rgba(20,22,40,.04); }
+html.panel .tab { display: inline-flex !important; justify-content: center; width: auto !important; height: 32px !important; padding: 0 6px !important; border-radius: 10px !important; gap: 5px !important; color: #646a7d; }
+html.panel .tab:not(.on) .tab-lb, html.panel .tab .tab-lb { display: inline !important; font-size: 12px; }
+html.panel .tab.on { background: #15161d !important; color: #fff !important; box-shadow: none !important; }
+html.panel .tab.on svg { color: #fff !important; }
+html.panel .hstat { margin-left: 4px; }
+html.panel .header-actions { margin-left: auto; }
+/* 홈의 앱 버튼 카드는 위 탭과 겹치므로 숨김 (AI는 상단 막대에 있음) */
+html.panel .overview > .right, html.panel .bench-stage { display: none !important; }
+html.panel .tab[data-id="home"], html.panel.at-home .tab[data-id="home"] { display: inline-flex !important; background: transparent; box-shadow: none !important; color: #646a7d; }
+html.panel .tab[data-id="home"]::before { content: none !important; }
+html.panel .tab[data-id="home"]:hover, html.panel .tab:hover:not(.on) { background: #f2f3f7 !important; color: #15161d; }
+html.panel .tab[data-id="home"].on, html.panel.at-home .tab[data-id="home"] { background: #15161d !important; color: #fff !important; }
+
+/* 다크 모드 */
+@media (prefers-color-scheme: dark) {
+  html.panel, html.panel body { background: #121218 !important; }
+  html.panel .card, html.panel .tabs { background: #1c1c25 !important; border-color: rgba(255,255,255,.07) !important; box-shadow: 0 1px 2px rgba(0,0,0,.3) !important; }
+  html.panel .hstat { background: #1c1c25; border-color: rgba(255,255,255,.08); color: #a3a7b8; }
+  html.panel .header-actions button, html.panel .tab, html.panel .tab[data-id="home"] { color: #a3a7b8; }
+  html.panel .header-actions button:hover, html.panel .tab[data-id="home"]:hover, html.panel .tab:hover:not(.on) { background: rgba(255,255,255,.07) !important; color: #f2f3f7; }
+  html.panel .tab.on, html.panel .tab[data-id="home"].on, html.panel.at-home .tab[data-id="home"] { background: #f2f3f7 !important; color: #15161d !important; }
+  html.panel .tab.on svg { color: #15161d !important; }
+  html.panel .hh-title { color: #f2f3f7; }
+  html.panel .ticker-row.muted { background: #24242f; color: #8a8fa3; }
+  html.panel .chip.on { background: #f2f3f7; color: #15161d; border-color: #f2f3f7; }
+}
+
+/* 설정에서 끈 탭(예: 치지직)은 숨김 */
+html.panel .tabs .tab[style*="display: none"] { display: none !important; }
+html.panel .tabs:has(.tab[style*="display: none"]) { grid-template-columns: repeat(4, 1fr); }

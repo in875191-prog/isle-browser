@@ -1,0 +1,32 @@
+/* 섬 브라우저 안에서는 브라우저가 이미 메뉴·탭 목록을 갖고 있으므로, 새 탭의 흉내 낸 메뉴 막대와 사이드바를 숨긴다 */
+html.in-browser #side, html.in-browser #sideEdge { display: none !important; }
+/* 배경만 보기 · 새 탭 꾸미기 버튼은 브라우저 위쪽 바로 옮겼다 (클릭은 위쪽 바가 대신 눌러 준다) */
+html.in-browser #btnPeek, html.in-browser #btnSettings { display: none !important; }
+/* 유튜브 배경의 소리 · 이전/다음 단추는 설정(새 탭 → 유튜브 영상 배경)으로 옮겼다 */
+html.in-browser #toolbar { display: none !important; }
+/* Google 앱 메뉴는 설정(새 탭 → Google 앱 메뉴)으로 켜고 끈다 */
+
+/* ── 새 탭 설정: 둘레 메뉴 대신 가운데 설정 창 (밝은 테마) ── */
+html.in-browser #ring, html.in-browser #btnRingBack { display: none !important; }
+html.in-browser #panel { top: 50%; left: 50%; right: auto; height: min(680px, 90vh); width: min(640px, 94vw); padding: 20px 22px 24px; border-radius: 22px;
+  background: rgba(255,255,255,.97); color: #2a2550; border: 1px solid rgba(124,92,255,.14); box-shadow: 0 30px 90px rgba(42,37,80,.35);
+  transform: translate(-50%, -46%) scale(.97); opacity: 0; pointer-events: none; transition: transform .25s cubic-bezier(.3,1,.4,1), opacity .2s; backdrop-filter: none; scrollbar-color: rgba(124,92,255,.3) transparent; }
+html.in-browser body.panel-open #panel { transform: translate(-50%, -50%); opacity: 1; pointer-events: auto; }
+html.in-browser #panel header { padding-bottom: 10px; }
+html.in-browser #panel h2 { color: #2a2550; }
+html.in-browser #panel .sub { opacity: .55; }
+html.in-browser #btnClose { color: #8a85b0; }
+html.in-browser #bsNav { display: flex; gap: 6px; margin: 0 0 14px; }
+html.in-browser #bsNav button { padding: 7px 16px; border: 0; border-radius: 999px; background: #efeaff; color: #7c5cff; font: 700 13px/1 inherit; cursor: pointer; }
+html.in-browser #bsNav button.on { background: #7c5cff; color: #fff; }
+html.in-browser #panel .pcard { background: #faf8ff; border: 1px solid rgba(124,92,255,.1); box-shadow: none; }
+html.in-browser #panel .pcard-h b, html.in-browser #panel .lbl, html.in-browser #panel label { color: #2a2550; }
+html.in-browser #panel .row, html.in-browser #panel .pcard-h + .row { border-color: rgba(124,92,255,.1); }
+html.in-browser #panel small, html.in-browser #panel .info, html.in-browser #panel .note, html.in-browser #panel output { color: #8a85b0; opacity: 1; }
+html.in-browser #panel button:not(#btnClose):not(#bsNav button):not(.seg button):not(.pos-grid button):not(.sc-ops button) { background: #efeaff; border: 0; color: #7c5cff; font-weight: 700; }
+html.in-browser #panel button:not(#btnClose):not(#bsNav button):not(.seg button):not(.pos-grid button):not(.sc-ops button):hover { background: #e4dcff; }
+html.in-browser #panel button.primary { background: #7c5cff !important; color: #fff !important; }
+html.in-browser #panel input[type=text], html.in-browser #panel input[type=url], html.in-browser #panel select, html.in-browser #panel textarea { background: #fff; color: #2a2550; border: 1px solid rgba(124,92,255,.2); border-radius: 10px; }
+html.in-browser #panel .seg button, html.in-browser #panel .pos-grid button { color: #5b5683; }
+html.in-browser #panel #bsNav button.on { background: #7c5cff !important; color: #fff !important; }
+html.in-browser #topbar, html.in-browser #menuPop { display: none !important; }

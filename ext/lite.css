@@ -1,0 +1,13 @@
+/* 가볍게 쓰기 — 움직임 · 흐림 · 그림자를 줄여 CPU와 메모리를 아껴요 */
+html.lite *, html.lite *::before, html.lite *::after {
+  animation: none !important; transition-duration: .001s !important; transition-delay: 0s !important;
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important; filter: none !important; scroll-behavior: auto !important;
+}
+html.lite .mu-bg { display: none; }
+html.lite .glass, html.lite .card { box-shadow: 0 1px 3px rgba(60,30,150,.12) !important; }
+
+/* 항목별 애니메이션 끄기 */
+html.no-ui *:not(#bot):not(#bot-glow):not(#bot-hit):not(.mu-ov):not(.mu-ov *) { animation: none !important; transition-duration: .001s !important; transition-delay: 0s !important; scroll-behavior: auto !important; }
+html.no-pal #bot, html.no-pal #bot-glow, html.no-pal #bot-hit { animation: none !important; transition-duration: .001s !important; transition-delay: 0s !important; }
+html.no-bg #stars { display: none !important; }
+html.no-bg #bg, html.no-bg #bg * { animation: none !important; }

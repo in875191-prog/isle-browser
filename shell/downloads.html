@@ -1,0 +1,42 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:">
+<link rel="stylesheet" href="ui.css">
+<style>
+:root{--ac2:var(--acc);--tile:var(--acc-soft);--err:var(--danger)}
+*{box-sizing:border-box}html,body{margin:0;background:transparent;font:13px "Pretendard","Malgun Gothic",system-ui,sans-serif;color:var(--fg);user-select:none}
+#box{margin:4px 8px 10px;background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--sh2);overflow:hidden;animation:in .16s ease-out;display:flex;flex-direction:column;max-height:calc(100vh - 14px)}#box>*{flex:none}#box>#list{flex:0 1 auto;min-height:0}
+@keyframes in{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
+.h{display:flex;align-items:center;padding:14px 14px 10px 18px;gap:4px}.h b{flex:1;font-size:15px;letter-spacing:-.2px}
+.h button{border:0;background:none;color:var(--mut);cursor:pointer;border-radius:9px;padding:6px 9px;font:inherit;font-size:12.5px;transition:background-color .15s,color .15s}
+.h button:hover{background:var(--hv);color:var(--fg)}.h #x{width:30px;height:30px;padding:0;display:grid;place-items:center}
+svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}[hidden]{display:none!important}
+#list{max-height:416px;overflow:auto;padding:0 8px 4px}
+#list::-webkit-scrollbar{width:8px}#list::-webkit-scrollbar-thumb{background:var(--bd);border-radius:8px}
+.it{position:relative;border-radius:14px;padding:10px;transition:background-color .15s}.it:hover{background:var(--hv)}
+.it.live{background:var(--raised);margin-bottom:6px;padding:12px 12px 11px}
+.it.new{animation:add .28s cubic-bezier(.2,.8,.2,1)}@keyframes add{from{opacity:0;transform:translateY(-8px)}}
+.it.out{opacity:0;transform:translateX(14px);transition:opacity .16s,transform .16s}
+.r{display:flex;gap:11px;align-items:center}
+.ic{width:38px;height:38px;border-radius:11px;background:var(--tile);display:grid;place-items:center;flex:none;position:relative;color:var(--acc)}
+.ic svg{width:19px;height:19px}.ic em{position:absolute;bottom:3px;font-style:normal;font-size:8px;font-weight:800;letter-spacing:.3px;text-transform:uppercase}.ic.has svg{transform:translateY(-4px)}
+.m{flex:1;min-width:0}.n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}.n.ok{cursor:pointer}.n.ok:hover{color:var(--acc)}
+.s{color:var(--mut);font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}.s.err{color:var(--err)}
+.gone .n{text-decoration:line-through;color:var(--mut);font-weight:500}
+.act{display:flex;gap:2px;flex:none}.act button{border:0;background:none;color:var(--mut);cursor:pointer;border-radius:9px;width:30px;height:30px;display:grid;place-items:center;transition:background-color .15s,color .15s,transform .1s}
+.act button:hover{background:var(--bd);color:var(--fg)}.act button:active{transform:scale(.92)}.act .dng:hover{color:var(--err)}
+.act .pp{background:var(--acc-soft);color:var(--acc)}.act .pp:hover{background:var(--acc);color:#fff}
+canvas{display:block;width:100%;height:48px;margin:10px 0 7px}
+.ln{height:6px;border-radius:6px;background:var(--bd);overflow:hidden;margin:13px 0 9px}.ln i{display:block;height:100%;border-radius:6px;background:var(--acc)}.ln .off{background:var(--mut)}.ln .loose{opacity:.45}
+.f{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-variant-numeric:tabular-nums}
+.f b{font-size:17px;letter-spacing:-.3px}.f span{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ask{display:flex;align-items:center;gap:8px;min-height:38px}.ask p{margin:0;flex:1;min-width:0;font-weight:600;line-height:1.35}.ask p small{display:block;font-weight:400;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ask button{border:0;border-radius:9px;height:32px;padding:0 13px;font:inherit;font-weight:600;cursor:pointer;background:var(--bd);color:var(--fg);flex:none}.ask .y{background:var(--err);color:#fff}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.empty{padding:34px 20px;text-align:center;color:var(--mut)}.empty svg{width:34px;height:34px;margin:0 auto 10px;opacity:.5}
+.ft{padding:6px 12px 12px}.ft button{width:100%;border:0;cursor:pointer;border-radius:12px;padding:11px;background:var(--raised);color:var(--ink);font:inherit;font-weight:600;display:flex;gap:8px;align-items:center;justify-content:center;transition:background-color .15s,color .15s,transform .1s}
+.ft button:hover{background:var(--acc-soft);color:var(--acc)}.ft button:active{transform:scale(.98)}
+</style></head><body><div id="box">
+<div class="h"><b>다운로드</b><button id="all" hidden></button><button id="clr" title="파일은 두고 목록만 비웁니다">목록 지우기</button><button id="x" title="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div id="list"></div>
+<div class="ft"><button id="fold"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>다운로드 폴더 열기</button></div></div>
+<script src="downloads.js"></script></body></html>

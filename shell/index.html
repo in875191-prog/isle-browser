@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https: http:; style-src 'self' 'unsafe-inline'">
+<title>섬 브라우저</title>
+<link rel="stylesheet" href="shell.css">
+</head>
+<body>
+<div id="top">
+  <div id="topL"><span class="tg"><button id="leftBtn" data-i="side" title="사이드바 (Ctrl+B)"></button></span><span class="tg"><button id="back" data-i="left" title="뒤로 (Alt+←)"></button><button id="fwd" data-i="right" title="앞으로 (Alt+→)"></button><button id="reload" data-i="reload" title="새로고침 (Ctrl+R)"></button></span></div>
+  <div id="drag"><div id="find" hidden><input id="findQ" placeholder="페이지에서 찾기" autocomplete="off"><span id="findN"></span><button id="findPrev" title="이전 (Shift+Enter)">‹</button><button id="findNext" title="다음 (Enter)">›</button><button id="findX" title="닫기 (Esc)">×</button></div></div>
+  <div id="topR"><span id="zoomBox" title="사이트 크기 (Ctrl+휠 · Ctrl +/-/0) — 사이트마다 기억해요"><button id="zm">−</button><button id="zr">100%</button><button id="zp">+</button></span><span class="tg"><button id="muTab" data-i="music" data-l="뮤직" title="섬 뮤직 (음악 탭)"></button><button id="musicBtn" hidden>♪</button><button id="musicStop" hidden>■</button><button id="splitBtn" data-i="split" data-l="분할" title="화면 나누기 (Ctrl+Shift+S)"></button><span id="ntBtns" hidden><button id="ntPeek" data-i="eye" data-l="배경 보기" title="배경만 보기 (Alt+H)"></button><button id="ntSet" data-i="palette" data-l="꾸미기" title="새 탭 꾸미기 (배경·시계 위치·바로가기)"></button></span></span><span class="tg"><button id="dlBtn" data-i="download" data-l="다운로드" title="다운로드" hidden><i id="dlBar"></i></button><button id="shield" data-i="shield" data-s="16" title="막은 광고·추적기"><b id="blockedN">0</b></button></span><span class="tg"><button id="isleBtn" data-i="grid" data-l="섬 패널" title="섬 패널 (Ctrl+Shift+M)"></button><button id="aiBtn" data-i="spark" data-s="16" title="AI 사이드바 (Ctrl+Shift+A)">AI</button><button id="setBtn" data-i="cog" data-l="설정" title="설정"></button></span></div>
+</div>
+<div id="edge" aria-hidden="true"></div>
+<div id="splitDiv" hidden title="끌어서 크기 조절 · 더블클릭 = 반반"></div>
+<div id="sbDiv" hidden title="끌어서 패널 너비 조절 · 더블클릭 = 원래 너비"></div>
+<aside id="sb" hidden>
+  <div id="sbTabs"><button data-s="claude">Claude</button><button data-s="chatgpt">ChatGPT</button><button data-s="gemini">Gemini</button><span class="sp"></span><button id="ytSum" title="지금 보는 유튜브 영상을 AI에게 요약시키기" hidden>영상 요약</button><button id="sbClose" data-i="x" data-s="16" title="닫기"></button></div>
+  <header><b>AI</b><span id="sbCtx"></span>
+    <label class="chk"><input type="checkbox" id="withPage" checked> 현재 페이지 포함</label>
+    <button id="clr" title="대화 지우기">지우기</button>
+  </header>
+  <div id="msgs"></div>
+  <div id="chips"><button data-p="이 페이지를 요약해 줘">요약</button><button data-p="핵심 포인트를 5개로 정리해 줘">핵심 5개</button><button data-p="어려운 부분을 쉽게 풀어서 설명해 줘">쉽게 설명</button><button data-p="이 내용을 영어로 번역해 줘">번역</button></div>
+  <form id="askForm"><textarea id="ask" rows="2" placeholder="무엇이든 물어보세요 (Enter 전송 · Shift+Enter 줄바꿈)"></textarea><button id="send" type="submit">보내기</button></form>
+</aside>
+<script src="icons.js"></script>
+<script src="shell.js"></script>
+</body>
+</html>

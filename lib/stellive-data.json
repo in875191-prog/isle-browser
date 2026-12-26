@@ -1,0 +1,150 @@
+{
+ "home": {
+  "site": "https://stellive.me/",
+  "cafe": "https://cafe.naver.com/tteokbokk1",
+  "youtube": "https://www.youtube.com/@stellive_official",
+  "x": "https://x.com/StelLive_kr"
+ },
+ "members": [
+  {
+   "name": "아야츠노 유니",
+   "short": "유니",
+   "gen": "1기 Everys",
+   "color": "#b794f6",
+   "youtube": "https://www.youtube.com/@ayatsunoyuni",
+   "chzzk": "https://chzzk.naver.com/45e71a76e949e16a34764deb962f9d9f",
+   "x": "https://x.com/AyatsunoYuni",
+   "cafe": "https://cafe.naver.com/tteokbokk1"
+  },
+  {
+   "name": "사키하네 후야",
+   "short": "후야",
+   "gen": "1기 Everys",
+   "color": "#a78bfa",
+   "youtube": "https://www.youtube.com/channel/UC0YQnenKBCu5sGb7H61n6HA",
+   "chzzk": "https://chzzk.naver.com/36ddb9bb4f17593b60f1b63cec86611d",
+   "x": "https://x.com/SakihaneHuya",
+   "cafe": "https://cafe.naver.com/tteokbokk1"
+  },
+  {
+   "name": "시라유키 히나",
+   "short": "히나",
+   "gen": "2기 Universe",
+   "color": "#fda4af",
+   "youtube": "https://www.youtube.com/@shirayukihina",
+   "chzzk": "https://chzzk.naver.com/b044e3a3b9259246bc92e863e7d3f3b8",
+   "x": "https://x.com/Shirayukihina_",
+   "cafe": "https://cafe.naver.com/tteokbokk1"
+  },
+  {
+   "name": "네네코 마시로",
+   "short": "마시로",
+   "gen": "2기 Universe",
+   "color": "#e5e7eb",
+   "youtube": "https://www.youtube.com/@neneko_mashiro",
+   "chzzk": "https://chzzk.naver.com/4515b179f86b67b4981e16190817c580",
+   "x": "https://x.com/NenekoMashiro",
+   "cafe": "https://cafe.naver.com/tteokbokk1"
+  },
+  {
+   "name": "아카네 리제",
+   "short": "리제",
+   "gen": "2기 Universe",
+   "color": "#f87171",
+   "youtube": "https://www.youtube.com/@akanelize",
+   "chzzk": "https://chzzk.naver.com/4325b1d5bbc321fad3042306646e2e50",
+   "x": "https://x.com/AkaneLize",
+   "cafe": "https://cafe.naver.com/tteokbokk1"
+  },
+  {
+   "name": "아라하시 타비",
+   "short": "타비",
+   "gen": "2기 Universe",
+   "color": "#60a5fa",
+   "youtube": "https://www.youtube.com/@arahashitabi",
+   "chzzk": "https://chzzk.naver.com/a6c4ddb09cdb160478996007bff35296",
+   "x": "https://x.com/ArahashiTabi",
+   "cafe": "https://cafe.naver.com/tteokbokk1"
+  },
+  {
+   "name": "텐코 시부키",
+   "short": "시부키",
+   "gen": "3기 Cliché",
+   "color": "#fbbf24",
+   "youtube": "https://www.youtube.com/channel/UCYxLMfeX1CbMBll9MsGlzmw",
+   "chzzk": "https://chzzk.naver.com/64d76089fba26b180d9c9e48a32600d9",
+   "x": "https://x.com/TenkoShibuki",
+   "cafe": "https://cafe.naver.com/tteokbokk1"
+  },
+  {
+   "name": "아오쿠모 린",
+   "short": "린",
+   "gen": "3기 Cliché",
+   "color": "#38bdf8",
+   "youtube": "https://www.youtube.com/channel/UCQmcltnre6aG9SkDRYZqFIg",
+   "chzzk": "https://chzzk.naver.com/516937b5f85cbf2249ce31b0ad046b0f",
+   "x": "https://x.com/AokumoRin",
+   "cafe": "https://cafe.naver.com/tteokbokk1"
+  },
+  {
+   "name": "하나코 나나",
+   "short": "나나",
+   "gen": "3기 Cliché",
+   "color": "#f472b6",
+   "youtube": "https://www.youtube.com/channel/UCcA21_PzN1EhNe7xS4MJGsQ",
+   "chzzk": "https://chzzk.naver.com/4d812b586ff63f8a2946e64fa860bbf5",
+   "x": "https://x.com/HanakoNana_",
+   "cafe": "https://cafe.naver.com/tteokbokk1"
+  },
+  {
+   "name": "유즈하 리코",
+   "short": "리코",
+   "gen": "3기 Cliché",
+   "color": "#86efac",
+   "youtube": "https://www.youtube.com/channel/UCj0c1jUr91dTetIQP2pFeLA",
+   "chzzk": "https://chzzk.naver.com/8fd39bb8de623317de90654718638b10",
+   "x": "https://x.com/YuzuhaRiko",
+   "cafe": "https://cafe.naver.com/tteokbokk1"
+  },
+  {
+   "name": "시즈키 토아",
+   "short": "토아",
+   "gen": "4기 ABYSS",
+   "color": "#f9a8d4",
+   "youtube": "https://www.youtube.com/@ShizukiToa",
+   "chzzk": "https://chzzk.naver.com/2299fad4bebb504b0978e1ec08b2f7d3",
+   "x": "https://x.com/ShizukiToa_",
+   "cafe": "https://cafe.naver.com/tteokbokk1"
+  },
+  {
+   "name": "코가네 랑",
+   "short": "랑",
+   "gen": "4기 ABYSS",
+   "color": "#fcd34d",
+   "youtube": "https://www.youtube.com/@coganerang",
+   "chzzk": "https://chzzk.naver.com/c657aa3592260a2b59669a72ec151936",
+   "x": "https://x.com/CoganeRang",
+   "cafe": "https://cafe.naver.com/tteokbokk1"
+  },
+  {
+   "name": "하나요 히요리",
+   "short": "히요리",
+   "gen": "4기 ABYSS",
+   "color": "#fb923c",
+   "youtube": "https://www.youtube.com/@hanayo-hiyori",
+   "chzzk": "https://chzzk.naver.com/49d2c3cf8f0b2843d934ec15e82bb54c",
+   "x": "https://x.com/HanayoHiyori",
+   "cafe": "https://cafe.naver.com/tteokbokk1"
+  },
+  {
+   "name": "토키노 메리",
+   "short": "메리",
+   "gen": "4기 ABYSS",
+   "color": "#a5b4fc",
+   "youtube": "https://www.youtube.com/@tokino-mary",
+   "chzzk": "https://chzzk.naver.com/792acf9ca28b42918710327e14b06b68",
+   "x": "https://x.com/TokinoMary",
+   "cafe": "https://cafe.naver.com/tteokbokk1"
+  }
+ ]
+}

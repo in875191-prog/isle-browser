@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <script src="electron-shim.js"></script>
+<meta charset="utf-8">
+<title>새 탭</title>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="newtab.css">
+<link rel="stylesheet" href="newtab-shell.css">
+<link rel="stylesheet" href="newtab-theme.css">
+<link rel="stylesheet" href="lite.css">
+<link rel="stylesheet" href="newtab-lite.css">
+<link rel="stylesheet" href="newtab-stel.css">
+<script src="lite.js"></script>
+<script src="browser-mode.js"></script>
+<link rel="stylesheet" href="browser-mode.css">
+</head>
+<body data-head="top-left" data-dock="hidden" data-side="auto" class="sc-side">
+  <div id="bg"><div id="sky"></div><canvas id="stars" aria-hidden="true"></canvas><img id="wall" class="media" alt="" decoding="async" draggable="false"><video id="wallVid" class="media" muted loop playsinline autoplay disablepictureinpicture></video><div id="ytBox" aria-hidden="true"></div></div>
+  <div id="dim"></div>
+
+  <header id="topbar" aria-label="메뉴 막대"></header>
+  <div id="sideEdge" aria-hidden="true"></div>
+  <aside id="side" aria-label="사이드바"></aside>
+  <div id="menuPop" class="mpop" hidden></div>
+
+  <main id="ui">
+    <section id="head">
+      <div id="clock"><div id="time"></div><div id="date"></div></div>
+      <div id="hello" aria-hidden="true"><b id="helloText">오늘은 뭐 할까요?</b></div>
+      <form id="search" class="glass" autocomplete="off">
+        <div class="srow">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input id="q" type="text" placeholder="검색어 또는 주소 입력" aria-label="검색" role="combobox" aria-controls="sugg" aria-autocomplete="list" aria-expanded="false">
+        </div>
+        <div id="sTools">
+          <button type="button" id="engPlus" title="어디에 물어볼지 고르기 (Tab)" aria-label="어디에 물어볼지 고르기"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+          <span class="vsep"></span>
+          <span id="engChip"></span>
+          <span class="sp"></span>
+          <button type="button" id="btnMic" title="말로 입력" aria-label="말로 입력"><svg viewBox="0 0 24 24" width="20" height="20"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+        </div>
+        <div id="engMenu" hidden></div>
+      </form>
+      <div id="sugg" role="listbox" aria-label="추천"></div>
+    </section>
+    <nav id="dock" class="glass" aria-label="바로가기"></nav>
+
+    <div id="gbar">
+      <a href="https://mail.google.com">Gmail</a>
+      <a href="https://www.google.com/imghp">이미지</a>
+      <button id="btnApps" class="round" title="Google 앱" aria-label="Google 앱" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="5" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="19" cy="19" r="2"/></svg>
+      </button>
+      <a id="btnAccount" class="round" href="https://myaccount.google.com" title="Google 계정" aria-label="Google 계정">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><circle cx="12" cy="8.5" r="4"/><path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5z"/></svg>
+      </a>
+      <div id="apps" class="glass" hidden></div>
+    </div>
+  </main>
+
+  <span id="ytMsg" role="status" aria-live="polite"></span>
+  <div id="toolbar">
+    <button id="btnYtPrev" class="glass yt-only list-only" title="이전 영상 (Shift+P)" aria-label="이전 영상">
+      <svg viewBox="0 0 24 24" width="16" height="16"><path d="M6 5v14M19 5L9 12l10 7z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+    </button>
+    <button id="btnYtNext" class="glass yt-only list-only" title="다음 영상 (Shift+N)" aria-label="다음 영상">
+      <svg viewBox="0 0 24 24" width="16" height="16"><path d="M18 5v14M5 5l10 7-10 7z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+    </button>
+    <button id="btnYtSound" class="glass yt-only" title="소리 켜기 (M)" aria-label="소리 켜기" aria-pressed="false">
+      <svg class="on" viewBox="0 0 24 24" width="17" height="17"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <svg class="off" viewBox="0 0 24 24" width="17" height="17"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+    <button id="btnPeek" class="glass" title="배경만 보기 (Alt+H / 빈 곳 더블클릭)" aria-label="배경만 보기">
+      <svg viewBox="0 0 24 24" width="17" height="17"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+    </button>
+    <button id="btnSettings" class="glass" title="설정" aria-label="설정">
+      <svg viewBox="0 0 24 24" width="17" height="17"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="7" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+    </button>
+  </div>
+
+  <div id="ring" aria-hidden="true"><div id="ringBox"></div></div>
+
+  <aside id="panel" aria-label="설정">
+    <header>
+      <button id="btnRingBack" type="button" title="설정 둘러보기 (Esc)" aria-label="설정 둘러보기"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="ptitle"><h2 id="panelTitle">새 탭 설정</h2><p class="sub">바뀐 건 바로 저장돼요</p></div>
+      <button id="btnClose" aria-label="닫기" title="닫기 (Esc)"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </header>
+
+    <section class="pcard" data-sec="bg" data-name="배경화면">
+      <div class="pcard-h"><span class="ico" style="--c:#60a5fa"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="15.5" cy="8.5" r="1.6" fill="currentColor"/></svg></span><b>배경화면</b></div>
+      <div id="wallPrev" class="wall-prev"><span>기본 배경 · 별밤<br><small>이미지 · mp4 · 유튜브 링크를 화면에 끌어다 놓아도 돼요</small></span></div>
+      <div class="btns">
+        <button id="btnUpload" class="primary">이미지·영상 올리기</button>
+        <button id="btnRemove">지우기</button>
+      </div>
+      <p id="wallInfo" class="info"></p>
+      <form id="ytForm" class="yt-in" autocomplete="off">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4" fill="#ff0033"/><path d="M10 9.2v5.6l4.8-2.8z" fill="#fff"/></svg>
+        <input id="ytUrl" type="text" placeholder="유튜브 영상 · 플레이리스트 링크" aria-label="유튜브 링크" spellcheck="false">
+        <button id="btnYtSet" type="submit" class="primary">틀기</button>
+      </form>
+      <div id="ytOpts">
+        <label class="row tog"><span class="lbl">소리<small>꺼 두면 영상만 조용히 흘러요</small></span><input id="ytSound" type="checkbox" class="sw"></label>
+        <div class="row"><span class="lbl">음량</span><span class="rng"><input id="ytVol" type="range" min="0" max="100"><output data-for="ytVol" data-unit="%"></output></span></div>
+        <div class="row"><span class="lbl">영상이 끝나면<small>플레이리스트일 때</small></span><select id="ytEnd" class="seg-src"><option value="next">다음 영상</option><option value="repeat">같은 영상 다시</option></select></div>
+        <div class="row"><span class="lbl">재생 방식<small>안 될 때 바꿔 보세요</small></span><select id="ytMode" class="seg-src"><option value="auto">자동</option><option value="embed">퍼가기</option><option value="watch">유튜브 화면</option></select></div>
+        <div class="btns yt-btns">
+          <button id="btnYtPrev2" class="list-only" type="button">⏮ 이전</button>
+          <button id="btnYtNext2" class="list-only" type="button">다음 ⏭</button>
+          <button id="btnYtOff" type="button">유튜브 끄기</button>
+        </div>
+        <p id="ytDiag" class="diag"></p>
+      </div>
+      <div class="row"><span class="lbl">채우기</span><select id="fit" class="seg-src"><option value="cover">꽉 채우기</option><option value="contain">전체 보이기</option></select></div>
+      <div class="row"><span class="lbl">가로 초점</span><span class="rng"><input id="posX" type="range" min="0" max="100"><output data-for="posX" data-unit="%"></output></span></div>
+      <div class="row"><span class="lbl">세로 초점</span><span class="rng"><input id="posY" type="range" min="0" max="100"><output data-for="posY" data-unit="%"></output></span></div>
+      <div class="row"><span class="lbl">어둡게</span><span class="rng"><input id="dimR" type="range" min="0" max="60"><output data-for="dimR" data-unit="%"></output></span></div>
+    </section>
+
+    <section class="pcard" data-sec="layout" data-name="배치">
+      <div class="pcard-h"><span class="ico" style="--c:#a78bfa"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><b>배치</b></div>
+      <div class="row top"><span class="lbl">시계 · 검색창 위치<small>칸을 눌러 고르세요</small></span>
+        <select id="headPos" hidden>
+          <option value="top-left">왼쪽 위</option><option value="top-center">가운데 위</option><option value="top-right">오른쪽 위</option>
+          <option value="bottom-left">왼쪽 아래</option><option value="bottom-center">가운데 아래</option><option value="bottom-right">오른쪽 아래</option>
+          <option value="center">정중앙</option>
+        </select>
+        <div id="posGrid" class="pos-grid" role="radiogroup" aria-label="시계 · 검색창 위치"></div>
+      </div>
+      <div class="row top"><span class="lbl">사이드바<small>옆에 숨김: 왼쪽 끝에 마우스를 대면 나와요 (Alt+S)</small></span><select id="sideMode" class="seg-src"><option value="auto">옆에 숨김</option><option value="pin">옆에 고정</option><option value="off">끔</option></select></div>
+      <div class="row top"><span class="lbl">자주 가는 사이트 위치<small>사이드바를 끄면 아래 바에 떠요</small></span><select id="scWhere" class="seg-src"><option value="side">사이드바</option><option value="bottom">아래 바</option></select></div>
+      <div class="row top"><span class="lbl">사이드바 큰 칸<small>넘치는 사이트는 '유용한 사이트' 목록으로 가요</small></span><select id="pinCount" class="seg-src"><option value="4">4개</option><option value="8">8개</option><option value="12">12개</option><option value="all">모두</option></select></div>
+      <label class="row tog"><span class="lbl">위쪽 메뉴 막대<small>다음 수업 · 타이머 · CPU · 메모리 · 날짜</small></span><input id="showTopbar" type="checkbox" class="sw"></label>
+      <label class="row tog"><span class="lbl">절약 모드<small>별 움직임 · 흐림 효과를 꺼서 CPU를 아껴요</small></span><input id="eco" type="checkbox" class="sw"></label>
+      <label class="row tog"><span class="lbl">가운데 큰 검색창<small>AI에 바로 묻기 · 계산 · 할 일 추가 · 추천 목록</small></span><input id="hero" type="checkbox" class="sw"></label>
+      <label class="row tog"><span class="lbl">시계<small>끄면 섬 홈에 떠요</small></span><input id="showClock" type="checkbox" class="sw"></label>
+      <label class="row tog"><span class="lbl">검색창<small>끄면 섬 홈에 떠요</small></span><input id="showSearch" type="checkbox" class="sw"></label>
+      <input id="showLabels" type="checkbox" hidden>
+      <label class="row tog"><span class="lbl">오른쪽 위 Google 앱 메뉴</span><input id="showGbar" type="checkbox" class="sw"></label>
+    </section>
+
+    <section class="pcard" data-sec="isle" data-name="섬 · 보기">
+      <div class="pcard-h"><span class="ico" style="--c:#22c55e"><svg viewBox="0 0 24 24"><path d="M7 4h10a3 3 0 0 1 3 3v0a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v0a3 3 0 0 1 3-3zM6 15h12M8 19h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><b>섬 · 보기</b></div>
+      <div class="row"><span class="lbl">새 탭에서 섬</span><select id="islandMode" class="seg-src"><option value="open">펼침</option><option value="notch">접기</option><option value="off">끔</option></select></div>
+      <div class="row"><span class="lbl">패널 진하기</span><span class="rng"><input id="glass" type="range" min="0" max="80"><output data-for="glass" data-unit="%"></output></span></div>
+      <div class="row"><span class="lbl">자동 숨김<small>가만히 두면 시계·검색창이 사라져요</small></span><select id="autoHide" class="seg-src"><option value="0">끔</option><option value="3">3초</option><option value="5">5초</option><option value="10">10초</option></select></div>
+    </section>
+
+    <section class="pcard" data-sec="sc" data-name="바로가기">
+      <div class="pcard-h"><span class="ico" style="--c:#f5a524"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><b>바로가기</b><span class="note">섬 개요에 보여요</span></div>
+      <div class="import">
+        <span>목록 불러오기</span>
+        <button type="button" data-preset="b" title="Google · 유튜브 · 네이버 · Gmail · 치지직 · X · ChatGPT · Claude">자주 쓰는 사이트</button>
+        <button type="button" data-preset="a" title="Gmail · Google 드라이브 · Google 문서 · Notion · GitHub · 파파고 · ChatGPT · Gemini · Claude">업무 · 문서</button>
+      </div>
+      <div class="import">
+        <span>브라우저에서 가져오기</span>
+        <button id="btnImportTop" title="브라우저가 기록한 자주 가는 사이트">자주 가는 사이트</button>
+        <button id="btnImportBar" title="북마크바에 있는 사이트">북마크바</button>
+      </div>
+      <p id="importInfo" class="info"></p>
+      <div id="scList"></div>
+      <button id="btnAdd" class="wide">＋ 바로가기 추가</button>
+    </section>
+
+  </aside>
+
+  <input id="file" type="file" accept="image/*,video/*" hidden>
+  <script src="newtab-stars.js"></script>
+  <script src="newtab.js"></script>
+  <script src="newtab-shell.js"></script>
+  <script src="newtab-hero.js"></script>
+  <script src="newtab-isle.js"></script>
+  <script src="newtab-stel.js"></script>
+  <script src="newtab-side.js"></script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+{
+  "name": "isle-browser",
+  "productName": "섬 브라우저",
+  "version": "1.5.4",
+  "description": "광고 차단 · AI 특화 · 가벼운 개인용 브라우저",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "dependencies": {
+    "@ghostery/adblocker-electron": "^2.0.0",
+    "electron-updater": "^6.3.0"
+  },
+  "devDependencies": {
+    "electron": "^45.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "kr.isle.browser",
+    "productName": "섬 브라우저",
+    "files": [
+      "main.js",
+      "preload-*.js",
+      "shell/**",
+      "lib/**",
+      "ext/**",
+      "package.json",
+      "LICENSE",
+      "THIRD-PARTY-NOTICES.txt"
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "in875191-prog",
+        "repo": "isle-browser",
+        "releaseType": "draft"
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "shell/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "installerIcon": "shell/icon.ico",
+      "uninstallerIcon": "shell/icon.ico",
+      "installerHeaderIcon": "shell/icon.ico",
+      "shortcutName": "섬 브라우저",
+      "artifactName": "isle-browser-setup-${version}.${ext}"
+    },
+    "asarUnpack": [
+      "ext/**"
+    ],
+    "protocols": [
+      {
+        "name": "Web URL",
+        "schemes": [
+          "http",
+          "https"
+        ],
+        "role": "Viewer"
+      }
+    ],
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "icon": "shell/icon.png",
+      "category": "public.app-category.productivity",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "notarize": false,
+      "artifactName": "isle-browser-${version}-mac-${arch}.${ext}",
+      "extendInfo": {
+        "CFBundleDisplayName": "섬 브라우저"
+      }
+    },
+    "dmg": {
+      "title": "${productName} ${version}"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "shell/icon.png",
+      "category": "Network;WebBrowser",
+      "executableName": "isle-browser",
+      "maintainer": "O.U <noreply@ou.isle-browser.kro.kr>",
+      "synopsis": "섬 브라우저",
+      "mimeTypes": [
+        "text/html"
+      ],
+      "artifactName": "isle-browser-${version}-linux-${arch}.${ext}",
+      "syncDesktopName": true
+    }
+  },
+  "license": "MIT",
+  "author": "O.U",
+  "homepage": "https://ou.isle-browser.kro.kr",
+  "desktopName": "isle-browser.desktop",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/in875191-prog/isle-browser.git"
+  }
+}

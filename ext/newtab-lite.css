@@ -1,0 +1,7 @@
+/* 새 탭: 날씨 효과 캔버스 · 세로 독 숨김 */
+#wxfx { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+html.in-browser #dock { display: none !important; }
+/* 설정의 시계 · 검색창 끄기가 섬 브라우저 새 탭에서도 확실히 먹게 */
+body:not(.show-clock) #clock { display: none !important; }
+body:not(.show-search) #search, body:not(.show-search) #sugg { display: none !important; }
+body:not(.show-gbar) #gbar { display: none !important; }

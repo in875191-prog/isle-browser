@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https: http:; style-src 'self' 'unsafe-inline'">
+<link rel="stylesheet" href="shell.css">
+<link rel="stylesheet" href="bar.css">
+</head>
+<body class="barpage">
+<div id="bar">
+  <div id="baddr"><span id="bIcon" data-i="search" data-s="15"></span><input id="addr" placeholder="검색 또는 주소 · ? 질문" spellcheck="false" autocomplete="off"><div id="sugg" hidden role="listbox"></div></div>
+  <div id="strip"></div>
+  <button id="bNew" title="새 탭 (Ctrl+T)" data-i="plus" data-s="16"></button>
+</div>
+<script src="icons.js"></script>
+<script src="suggest.js"></script>
+<script src="bar.js"></script>
+</body>
+</html>

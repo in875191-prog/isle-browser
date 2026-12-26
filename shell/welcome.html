@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'">
+<title>섬 브라우저 시작하기</title>
+<link rel="stylesheet" href="shell.css">
+<style>
+html, body { height: 100%; margin: 0; overflow: hidden; }
+body { display: grid; grid-template-columns: 236px 1fr; background: var(--bg); color: var(--ink); font-size: 14px; user-select: none; }
+/* 왼쪽: 단계 목록 */
+#rail { -webkit-app-region: drag; display: flex; flex-direction: column; padding: 26px 18px 20px; background: linear-gradient(170deg, color-mix(in srgb, var(--acc) 16%, var(--surface)) 0%, var(--surface) 70%); border-right: 1px solid var(--line); }
+#rail .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 15px; }
+#rail .brand i { width: 34px; height: 34px; border-radius: 11px; background: url(icon.png) center/cover; box-shadow: 0 6px 14px rgba(91,77,240,.25); }
+#steps { margin: 30px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+#steps li { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 10px; border-radius: 10px; color: var(--faint); font-weight: 600; font-size: 13px; }
+#steps li b { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; background: var(--raised); color: var(--faint); flex: none; }
+#steps li.done { color: var(--dim); }
+#steps li.done b { background: var(--acc-soft); color: var(--acc); }
+#steps li.on { color: var(--ink); background: var(--surface); box-shadow: 0 1px 3px rgba(20,22,40,.08); }
+#steps li.on b { background: var(--acc); color: #fff; }
+#rail .foot { margin-top: auto; font-size: 11.5px; color: var(--faint); line-height: 1.5; }
+/* 오른쪽: 내용 */
+#main { display: flex; flex-direction: column; min-width: 0; min-height: 0; height: 100vh; position: relative; }
+#close { -webkit-app-region: no-drag; position: absolute; right: 12px; top: 10px; width: 30px; height: 30px; border-radius: 9px; font-size: 18px; color: var(--faint); background: transparent; border: 0; cursor: pointer; }
+#close:hover { background: var(--hover); color: var(--ink); }
+#drag { -webkit-app-region: drag; height: 18px; flex: none; }
+.page { display: none; flex: 1; min-height: 0; padding: 18px 40px 0; overflow-y: auto; }
+.page.on { display: block; animation: in .22s var(--ease, ease) both; }
+@keyframes in { from { opacity: 0; transform: translateX(8px); } }
+h1 { margin: 6px 0 6px; font-size: 25px; letter-spacing: -.03em; }
+.lead { margin: 0 0 22px; color: var(--dim); line-height: 1.6; }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.tile { padding: 16px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); }
+.tile .ic { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--acc-soft); color: var(--acc); margin-bottom: 10px; }
+.tile b { display: block; margin-bottom: 4px; }
+.tile small { color: var(--dim); line-height: 1.5; font-size: 12.5px; }
+/* 화면 구성 카드 */
+.lays { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.lay { text-align: left; padding: 12px; border-radius: 16px; background: var(--surface); border: 1.5px solid var(--line); cursor: pointer; font: inherit; color: inherit; }
+.lay:hover { border-color: var(--acc-line, var(--acc)); }
+.lay.on { border-color: var(--acc); box-shadow: 0 0 0 4px var(--acc-soft); }
+.lay .pv { height: 78px; border-radius: 10px; background: var(--raised); position: relative; overflow: hidden; margin-bottom: 10px; }
+.pv i { position: absolute; border-radius: 6px; background: var(--surface); box-shadow: 0 1px 2px rgba(20,22,40,.08); }
+.pv i.bar { background: color-mix(in srgb, var(--acc) 22%, var(--surface)); }
+.pv i.ln { height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--acc) 45%, var(--surface)); box-shadow: none; }
+.pv i.dt { width: 9px; height: 9px; border-radius: 3px; background: color-mix(in srgb, var(--acc) 50%, var(--surface)); box-shadow: none; }
+.pv i.pill { height: 8px; border-radius: 4px; background: var(--surface); }
+.pv i.tb { height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--acc) 35%, var(--surface)); box-shadow: none; }
+.lay small { display: block; line-height: 1.4; margin-top: 2px; }
+.lay b { display: block; }
+.lay small { color: var(--dim); font-size: 12px; }
+.row2 { display: flex; align-items: center; gap: 14px; margin-top: 20px; }
+.row2 > span { color: var(--dim); font-size: 13px; font-weight: 600; }
+.seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 11px; background: var(--raised); border: 1px solid var(--line); }
+.seg button { height: 30px; padding: 0 14px; border-radius: 8px; font: inherit; font-size: 12.5px; font-weight: 600; color: var(--dim); background: transparent; border: 0; cursor: pointer; }
+.seg button.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(20,22,40,.12); }
+/* 쓰임새 */
+.uses { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.use { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 14px; background: var(--surface); border: 1.5px solid var(--line); cursor: pointer; font: inherit; color: inherit; text-align: left; }
+.use .ic { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; background: var(--raised); color: var(--dim); flex: none; }
+.use b { display: block; font-size: 14px; }
+.use small { color: var(--dim); font-size: 12px; }
+.use.on { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 7%, var(--surface)); }
+.use.on .ic { background: var(--acc); color: #fff; }
+/* 추천 설정 */
+.recs { border-radius: 16px; background: var(--surface); border: 1px solid var(--line); }
+.rec { display: flex; align-items: center; gap: 14px; padding: 8px 16px; }
+.rec + .rec { border-top: 1px solid var(--line); }
+.rec .t { flex: 1; }
+.rec .t b { display: block; font-size: 13.5px; }
+.rec .t small { color: var(--dim); font-size: 12px; }
+.rec .why { font-size: 10.5px; font-weight: 700; color: var(--acc); background: var(--acc-soft); padding: 1px 7px; border-radius: 99px; margin-left: 6px; vertical-align: 1px; }
+.sw { position: relative; width: 40px; height: 24px; flex: none; }
+.sw input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; z-index: 1; }
+.sw i { position: absolute; inset: 0; border-radius: 99px; background: var(--line); transition: background .15s; }
+.sw i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .15s; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+.sw input:checked + i { background: var(--acc); }
+.sw input:checked + i::after { transform: translateX(16px); }
+/* 로그인 */
+.field { width: 100%; height: 40px; padding: 0 12px; border-radius: 11px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; outline: none; box-sizing: border-box; }
+.field:focus { border-color: var(--acc); box-shadow: 0 0 0 3px var(--acc-soft); }
+label.lbl { display: block; font-size: 12.5px; font-weight: 700; color: var(--dim); margin: 0 0 6px; }
+.logins { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; }
+.login { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 13px; background: var(--surface); border: 1.5px solid var(--line); cursor: pointer; font: inherit; color: inherit; text-align: left; }
+.login .lg { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; font-weight: 800; color: #fff; flex: none; font-size: 13px; }
+.login .t { flex: 1; }
+.login .t small { display: block; color: var(--dim); font-size: 12px; }
+.login .ck { width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--line); display: grid; place-items: center; color: #fff; font-size: 13px; }
+.login.on { border-color: var(--acc); }
+.login.on .ck { background: var(--acc); border-color: var(--acc); }
+.note { margin-top: 12px; font-size: 12px; color: var(--faint); line-height: 1.5; }
+.done-big { display: grid; place-items: center; text-align: center; padding-top: 40px; }
+.done-big .ok { width: 64px; height: 64px; border-radius: 20px; background: var(--acc); color: #fff; display: grid; place-items: center; font-size: 30px; margin-bottom: 16px; box-shadow: 0 10px 26px rgba(91,77,240,.3); }
+.sum { margin: 18px auto 0; max-width: 420px; text-align: left; font-size: 13px; color: var(--dim); line-height: 1.9; }
+.sum b { color: var(--ink); }
+/* 아래 버튼 */
+#nav { display: flex; align-items: center; gap: 8px; padding: 16px 40px 20px; }
+#nav .sp { flex: 1; }
+#nav button { height: 38px; padding: 0 16px; border-radius: 11px; font: inherit; font-weight: 700; font-size: 13px; border: 1px solid var(--line); background: var(--surface); color: var(--dim); cursor: pointer; }
+#nav button:hover { color: var(--ink); background: var(--hover); }
+#nav #next { background: var(--acc); border-color: var(--acc); color: #fff; padding: 0 22px; }
+#nav #next:hover { filter: brightness(1.06); background: var(--acc); }
+#nav [hidden] { display: none; }
+</style>
+</head>
+<body>
+<aside id="rail">
+  <div class="brand"><i></i>섬 브라우저</div>
+  <ol id="steps">
+    <li data-p="0"><b>1</b>환영해요</li>
+    <li data-p="1"><b>2</b>화면 구성</li>
+    <li data-p="2"><b>3</b>쓰임새</li>
+    <li data-p="3"><b>4</b>추천 설정</li>
+    <li data-p="4"><b>5</b>계정 · 로그인</li>
+    <li data-p="5"><b>6</b>준비 끝</li>
+  </ol>
+  <div class="foot">여기서 고른 건 모두<br>설정에서 언제든 바꿀 수 있어요.</div>
+</aside>
+<section id="main">
+  <button id="close" title="닫기 (나중에 설정 → 일반에서 다시 볼 수 있어요)">×</button>
+  <div id="drag"></div>
+
+  <div class="page" data-p="0">
+    <h1>섬 브라우저에 오신 걸 환영해요</h1>
+    <p class="lead">매일 쓰는 브라우저에서 불편했던 걸 하나씩 고쳐 만든 브라우저예요.<br>1분이면 내게 맞게 맞출 수 있어요.</p>
+    <div class="tiles">
+      <div class="tile"><div class="ic" data-i="shield" data-s="18"></div><b>광고 없이</b><small>광고와 추적기는 처음부터 막혀 있어요.</small></div>
+      <div class="tile"><div class="ic" data-i="spark" data-s="18"></div><b>AI를 옆에</b><small>읽던 페이지 옆에 AI를 열고, 드래그해서 바로 물어봐요.</small></div>
+      <div class="tile"><div class="ic" data-i="side" data-s="18"></div><b>탭이 많아도</b><small>세로 탭 목록과 화면 나누기, 안 보는 탭 재우기.</small></div>
+    </div>
+    <div class="row2"><span>언어</span><div class="seg" id="langSeg"><button data-g="ko" data-notr>한국어</button><button data-g="en">English</button><button data-g="ja">日本語</button></div></div>
+  </div>
+  <div class="page" data-p="1">
+    <h1>화면을 어떻게 둘까요?</h1>
+    <p class="lead">탭과 주소창을 어떤 모양으로 둘지 골라 주세요.</p>
+    <div class="lays">
+      <button class="lay" data-l="vertical"><div class="pv"><i class="bar" style="left:6px;top:6px;bottom:6px;width:30%"></i><i class="ln" style="left:11px;top:16px;width:20%"></i><i class="ln" style="left:11px;top:26px;width:16%"></i><i class="ln" style="left:11px;top:36px;width:18%"></i><i style="left:36%;top:6px;right:6px;bottom:6px"></i></div><b>세로 탭</b><small>탭 제목이 길게 보여요</small></button>
+      <button class="lay" data-l="slim"><div class="pv"><i class="bar" style="left:6px;top:6px;bottom:6px;width:12%"></i><i class="dt" style="left:11px;top:14px"></i><i class="dt" style="left:11px;top:27px"></i><i class="dt" style="left:11px;top:40px"></i><i style="left:20%;top:6px;right:6px;bottom:6px"></i></div><b>아이콘 막대</b><small>좁게, 올리면 펼쳐져요</small></button>
+      <button class="lay" data-l="top"><div class="pv"><i class="bar" style="left:6px;top:6px;right:6px;height:16px"></i><i class="pill" style="left:10px;top:10px;width:28%"></i><i class="tb" style="left:38%;top:10px;width:16%"></i><i class="tb" style="left:56%;top:10px;width:16%"></i><i style="left:6px;top:26px;right:6px;bottom:6px"></i></div><b>가로 탭</b><small>주소창 · 탭이 위에 한 줄</small></button>
+      <button class="lay" data-l="zen"><div class="pv"><i style="left:0;top:0;right:0;bottom:0;border-radius:0"></i><i class="bar" style="left:3px;top:32%;height:36%;width:4px;border-radius:3px"></i></div><b>집중</b><small>화면을 꽉 채워요</small></button>
+    </div>
+    <div class="row2"><span>막대 위치</span><div class="seg" id="sideSeg"><button data-s="left">왼쪽</button><button data-s="right">오른쪽</button></div><small id="sideNote" style="color:var(--faint);font-size:12px">세로 탭 · 아이콘 막대에서 쓰여요</small></div>
+    <div class="row2"><span>테마</span><div class="seg" id="themeSeg"><button data-t="system">컴퓨터 설정</button><button data-t="light">밝게</button><button data-t="dark">어둡게</button></div></div>
+  </div>
+
+  <div class="page" data-p="2">
+    <h1>주로 어디에 쓰세요?</h1>
+    <p class="lead">고른 쓰임새에 맞춰 다음 단계에서 설정을 추천해 드려요. 여러 개 골라도 돼요.</p>
+    <div class="uses">
+      <button class="use" data-u="work"><span class="ic" data-i="list" data-s="18"></span><span><b>업무 · 문서 작업</b><small>탭을 오래 열어 두고 일해요</small></span></button>
+      <button class="use" data-u="study"><span class="ic" data-i="search" data-s="18"></span><span><b>공부 · 자료 조사</b><small>검색을 많이 하고 자료를 비교해요</small></span></button>
+      <button class="use" data-u="music"><span class="ic" data-i="music" data-s="18"></span><span><b>음악 들으며</b><small>작업하는 동안 음악을 틀어 둬요</small></span></button>
+      <button class="use" data-u="video"><span class="ic" data-i="play" data-s="18"></span><span><b>유튜브 · 방송</b><small>영상과 라이브 방송을 자주 봐요</small></span></button>
+      <button class="use" data-u="ai"><span class="ic" data-i="spark" data-s="18"></span><span><b>AI 자주 씀</b><small>모르는 건 바로 AI에게 물어봐요</small></span></button>
+      <button class="use" data-u="light"><span class="ic" data-i="win" data-s="18"></span><span><b>가벼운 컴퓨터</b><small>노트북 · 메모리가 넉넉하지 않아요</small></span></button>
+    </div>
+  </div>
+
+  <div class="page" data-p="3">
+    <h1>이렇게 맞춰 두면 좋아요</h1>
+    <p class="lead" style="margin-bottom:14px">고른 쓰임새를 보고 켜 둘 것을 골랐어요. 마음에 안 들면 바로 바꾸세요.</p>
+    <div class="row2" style="margin:0 0 12px" id="aiRow"><span>AI 사이드바</span><div class="seg" id="aiSeg"><button data-a="claude">Claude</button><button data-a="chatgpt">ChatGPT</button><button data-a="gemini">Gemini</button></div></div>
+    <div class="recs" id="recs"></div>
+  </div>
+
+  <div class="page" data-p="4">
+    <h1>계정과 로그인</h1>
+    <p class="lead">계정마다 로그인과 열린 탭이 따로 저장돼요.<br>업무용 계정은 나중에 왼쪽 막대 위 계정 이름을 눌러 만들 수 있어요.</p>
+    <label class="lbl" for="pname">이 계정 이름</label>
+    <input class="field" id="pname" maxlength="20" placeholder="예: 개인">
+    <div class="logins" id="logins">
+      <button class="login" data-k="google"><span class="lg" style="background:#4285f4">G</span><span class="t"><b>Google · YouTube</b><small>유튜브 구독 · 재생목록, 섬 뮤직에 쓰여요</small></span><span class="ck">✓</span></button>
+      <button class="login" data-k="naver"><span class="lg" style="background:#03c75a">N</span><span class="t"><b>네이버 · 치지직</b><small>방송 알림을 받으려면 필요해요</small></span><span class="ck">✓</span></button>
+    </div>
+    <p class="note">고른 로그인 페이지는 시작하기를 누르면 탭으로 열려요. 비밀번호는 섬 브라우저가 따로 저장하지 않아요.</p>
+  </div>
+
+  <div class="page" data-p="5">
+    <div class="done-big">
+      <div class="ok">✓</div>
+      <h1>준비가 끝났어요</h1>
+      <p class="lead" style="margin:0">아래처럼 맞춰 둘게요.</p>
+      <div class="sum" id="sum"></div>
+    </div>
+  </div>
+
+  <div id="nav"><button id="skip">건너뛰기</button><span class="sp"></span><button id="prev">이전</button><button id="next">시작해 볼까요</button></div>
+</section>
+<script src="icons.js"></script>
+<script src="welcome.js"></script>
+</body>
+</html>

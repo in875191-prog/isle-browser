@@ -84,6 +84,31 @@ certutil -hashfile "%USERPROFILE%\Downloads\isle-browser-setup-버전.exe" SHA25
 
 새 버전이 나오면 자동으로 받아 두었다가, 브라우저를 다시 시작할 때 적용합니다.
 
+## 소스 코드
+
+이 저장소의 `main`에 Windows판(스텔라이브판) 앱의 소스 코드가 모두 있습니다. 모바일판은 앱 파일만 제공합니다.
+
+| 위치 | 내용 |
+|---|---|
+| `main.js`, `preload-*.js` | 창 · 탭 · 다운로드 · 권한 등 앱의 중심 |
+| `shell/` | 막대, 주소창, 설정, 새 탭 등 앱 화면 |
+| `ext/` | 앱에 들어 있는 섬 패널(확장 프로그램) |
+| `lib/` | 광고 차단, 번역, 스텔라이브 링크 자료 |
+
+### 직접 실행하고 만들기
+
+[Node.js](https://nodejs.org) 22 이상이 필요합니다.
+
+```
+npm install
+npm start
+npm run dist
+```
+
+`npm start`는 바로 실행, `npm run dist`는 `dist` 폴더에 Windows 설치 파일을 만듭니다.
+
+> 고쳐서 나누어 주실 때는 `package.json`의 `build.appId`, `build.productName`, `build.publish`를 자기 것으로 바꿔 주세요. 그대로 두면 섬 브라우저를 덮어쓰고, 섬 브라우저의 업데이트를 받게 됩니다.
+
 ## 의견 보내기 · 문의
 
 | 이런 경우 | 보내는 곳 |
@@ -100,14 +125,14 @@ certutil -hashfile "%USERPROFILE%\Downloads\isle-browser-setup-버전.exe" SHA25
 
 - 누구나 자유롭게 쓰고, 고치고, 나눌 수 있습니다. 단, 저작권 표시와 라이선스 전문은 지워서는 안 됩니다.
 - 이 코드를 바탕으로 무언가를 만드셨다면 **제작자 이름(O.U)과 제작자의 X(트위터) 계정 링크**를 남겨 주시길 부탁드립니다.
-  > 예) 이 프로그램은 섬 브라우저(제작: O.U)를 바탕으로 만들었습니다. — https://x.com/OU_7_https://x.com/OU_7_
+  > 예) 이 프로그램은 섬 브라우저(제작: O.U)를 바탕으로 만들었습니다. — https://x.com/OU_7_
 - 자기가 만든 것처럼 속이거나, 저작권 표시를 지운 채 다시 배포하는 일은 허용하지 않으며, 필요하면 법적 조치를 할 수 있습니다.
 - 오픈소스로 공개한 만큼, 이 코드를 악용하거나 다른 사람에게 피해를 주는 데 쓰지 말아 주세요.
 - 섬 브라우저는 있는 그대로 제공되며, 사용으로 생긴 문제에 대해 제작자는 책임을 지지 않습니다.
 
 ### 외부 구성 요소
 
-아래 구성 요소는 각자의 라이선스를 따릅니다.
+아래 구성 요소는 각자의 라이선스를 따릅니다. 전문은 [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt)에 있습니다.
 
 | 이름 | 쓰임 |
 |---|---|
@@ -115,6 +140,8 @@ certutil -hashfile "%USERPROFILE%\Downloads\isle-browser-setup-버전.exe" SHA25
 | Chromium(크로미엄) | 웹페이지 표시 엔진 |
 | @ghostery/adblocker-electron(고스트리 애드블로커 일렉트론) | 광고 · 추적기 차단 |
 | electron-updater(일렉트론 업데이터) | 자동 업데이트 |
+| [Coucou](https://github.com/Louis-CFM/coucou)(쿠쿠) | 섬 패널 화면 코드의 일부 (MIT). 이름 · 캐릭터 · 아이콘 · 소리는 쓰지 않습니다 |
+| [crackle](https://github.com/FilteringDev/crackle)(크래클) | 치지직 광고 제거 (MPL 2.0) |
 
 ### 스텔라이브 관련
 

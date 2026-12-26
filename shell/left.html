@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https: http:; frame-src chrome-extension:; style-src 'self' 'unsafe-inline'">
+<link rel="stylesheet" href="shell.css">
+<link rel="stylesheet" href="left.css">
+</head>
+<body class="leftpage">
+<nav id="left">
+  <div class="lcard lc-head"><div class="lhead"><span class="lmark"></span><div class="lname"><b>섬</b><small>브라우저</small></div><button id="profBtn" title="계정 바꾸기"><i id="profDot"></i><span id="profName"></span></button><span class="sp"></span><button class="ibtn" id="stl" data-i="star" data-s="17" title="스텔라이브 (방송 중·바로가기·알림)"></button><button class="ibtn" id="acct" data-i="user" data-s="17" title="Google 계정"></button><button class="ibtn" id="isl" data-i="grid" data-s="17" title="섬 메뉴 (음악·유튜브·치지직·AI…)"></button><button class="ibtn" id="pin" data-i="pin" data-s="17" title="이 바를 고정"></button><button class="ibtn" id="openSet" data-i="cog" data-s="17" title="설정"></button></div></div>
+  <div class="lcard lc-main">
+  <div id="addrBox"><div id="addrWrap" data-i="search" data-s="15"><span id="aiMark">AI</span><input id="addr" placeholder="검색 또는 주소 · ? 질문" spellcheck="false" autocomplete="off"></div><div id="sugg" hidden role="listbox"></div></div>
+  <div class="grp">앱</div>
+  <div id="quick"></div>
+  <button id="moreBtn" class="more"><span>앱 더보기</span></button><div id="apps" hidden></div>
+  <div class="grp">탭 <em id="tabN"></em></div>
+  <div id="tabList"></div>
+  <button id="newTab" title="새 탭 (Ctrl+T)"><span data-i="plus" data-s="16"></span>새 탭</button>
+  </div>
+  <div class="lcard lc-foot">
+  <section id="sysc" hidden><div class="sbox" id="sbCpu" title="CPU 사용량"><i class="sfill"></i><span class="sk">CPU</span><b class="sv">–</b></div><div class="sbox" id="sbMem" title="메모리 사용량"><i class="sfill"></i><span class="sk">메모리</span><b class="sv">–</b><small class="ss"></small></div></section>
+  <section id="wxc" hidden title="눌러서 날씨 효과 켜고 끄기"><span id="wxG"></span><div class="wxL"><b id="wxT"></b><small id="wxN"></small></div><div class="wxR"><span id="wxC"></span><small id="wxH"></small></div></section>
+  <section id="cal">
+    <div class="calHead"><button id="cPrev" data-i="left" data-s="15"></button><b id="cTitle"></b><button id="cNext" data-i="right" data-s="15"></button><button id="cToday">오늘</button><button id="cFold" data-i="down" data-s="15" title="접기"></button></div>
+    <div id="cBody"><div id="cGrid"></div>
+      <div id="cDay"><div id="cDayT"></div><div id="cEv"></div><input id="cAdd" class="field" placeholder="일정 추가 (Enter)" autocomplete="off"></div></div>
+  </section>
+  </div>
+</nav>
+<div id="profMenu" hidden></div>
+<script src="icons.js"></script>
+<script src="suggest.js"></script>
+<script src="left.js"></script>
+</body>
+</html>

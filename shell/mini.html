@@ -1,0 +1,27 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>섬 뮤직 미니</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:linear-gradient(135deg,#2a2150,#14102a);color:#f1effa;font:13px "Malgun Gothic",system-ui,sans-serif;overflow:hidden;user-select:none}
+#drag{position:absolute;left:0;top:0;right:72px;height:26px;-webkit-app-region:drag}
+#top{position:absolute;right:6px;top:4px;display:flex;gap:2px;z-index:3;-webkit-app-region:no-drag}
+button{border:0;background:none;color:#a9a4cc;cursor:pointer;border-radius:50%;width:26px;height:26px;font-size:13px;-webkit-app-region:no-drag;transition:background-color .15s,color .15s,transform .1s}button:hover{background:rgba(255,255,255,.12);color:#fff}button:active{transform:scale(.92)}
+#c{display:flex;gap:12px;padding:30px 14px 0}#art{width:64px;height:64px;border-radius:10px;object-fit:cover;background:#1d1a33;flex:none}
+#t{min-width:0;flex:1}#t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}#t span{display:block;color:#a9a4cc;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ly{margin-top:4px;color:#d9ceff;font-weight:700;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:16px}
+#ctl{display:flex;justify-content:center;gap:8px;align-items:center;margin-top:8px}#ctl button{width:30px;height:30px;font-size:15px}#ctl #pp{width:38px;height:38px;background:#fff;color:#14102a;font-size:15px}#ctl .on{color:#b69cff}
+#pb{position:absolute;left:0;right:0;bottom:0;height:4px;background:#3a3566}#pb i{display:block;height:100%;width:0;background:#8c6bff;transition:width .5s linear}
+</style></head><body>
+<div id="drag"></div><div id="top"><button id="open" title="음악 탭 열기">⤢</button><button id="x" title="닫기">✕</button></div>
+<div id="c"><img id="art" alt=""><div id="t"><b id="ti">재생 중인 곡이 없어요</b><span id="ar"></span><div id="ly"></div></div></div>
+<div id="ctl"><button id="lk" title="좋아요">♡</button><button id="sh">⤮</button><button id="pv">⏮</button><button id="pp">▶</button><button id="nx">⏭</button><button id="rp">⟳</button></div>
+<div id="pb"><i id="pi"></i></div>
+<script>
+const mu=window.isleMu,$=s=>document.querySelector(s);let S={},LY={lines:[]};
+function draw(){const c=S.cur;$("#ti").textContent=c?c.title:"재생 중인 곡이 없어요";$("#ar").textContent=c?c.artist:"";const a=$("#art");if(c&&a.dataset.v!==c.vid){a.src=c.thumb;a.dataset.v=c.vid}
+$("#pp").textContent=S.playing?"⏸":"▶";$("#lk").textContent=S.liked?"♥":"♡";$("#lk").style.color=S.liked?"#ff6aa8":"";$("#sh").classList.toggle("on",!!S.shuffle);$("#rp").classList.toggle("on",S.repeat!=="off");$("#rp").textContent=S.repeat==="one"?"⟲":"⟳";
+$("#pi").style.width=(S.dur?S.pos/S.dur*100:0)+"%";let k=-1;for(let i=0;i<(LY.lines||[]).length;i++){if(LY.lines[i].t<=(S.pos||0)+.25)k=i;else break}$("#ly").textContent=k>=0?LY.lines[k].text:""}
+$("#pp").onclick=()=>mu.cmd({act:"toggle"});$("#nx").onclick=()=>mu.cmd({act:"next"});$("#pv").onclick=()=>mu.cmd({act:"prev"});$("#sh").onclick=()=>mu.cmd({act:"shuffle"});$("#rp").onclick=()=>mu.cmd({act:"repeat"});
+$("#lk").onclick=()=>S.cur&&mu.lib("like",S.cur);$("#x").onclick=()=>mu.cmd({act:"closeMini"});
+let opening=false;const openMain=()=>{if(opening)return;opening=true;$("#ly").textContent="음악 화면 여는 중…";mu.cmd({act:"openTab"}).catch(()=>{}).finally(()=>setTimeout(()=>{opening=false},1500))};
+$("#open").addEventListener("pointerdown",e=>{e.preventDefault();openMain()});$("#open").addEventListener("click",openMain);$("#c").addEventListener("dblclick",openMain);
+mu.on("mu:state",s=>{S=s;draw()});mu.on("mu:lyrics",l=>{LY=l});
+const snap=mu.sub();S=snap.s;LY=snap.lyrics;draw();
+</script></body></html>

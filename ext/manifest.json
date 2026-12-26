@@ -1,0 +1,145 @@
+{
+  "manifest_version": 3,
+  "name": "섬",
+  "short_name": "섬",
+  "version": "0.47.1",
+  "description": "섬 브라우저에 내장된 도우미: 새 탭, 섬 패널, 알림, 음악.",
+  "minimum_chrome_version": "116",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "섬 켜기 (Alt+Shift+M)",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    }
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "permissions": [
+    "storage",
+    "tabs",
+    "scripting",
+    "clipboardWrite",
+    "declarativeNetRequestWithHostAccess",
+    "unlimitedStorage",
+    "system.cpu",
+    "system.memory",
+    "alarms",
+    "webRequest",
+    "declarativeNetRequestFeedback"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+M"
+      },
+      "description": "섬 켜기 (설정에 따라 섬 또는 사이드바)"
+    },
+    "toggle-island": {
+      "suggested_key": {
+        "default": "Alt+M"
+      },
+      "description": "지금 페이지 위에 섬 열기/닫기"
+    },
+    "yt-toggle": {
+      "suggested_key": {
+        "default": "Alt+Shift+P"
+      },
+      "description": "유튜브 재생 / 일시정지"
+    },
+    "yt-next": {
+      "suggested_key": {
+        "default": "Alt+Shift+N"
+      },
+      "description": "유튜브 다음 곡"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.youtube.com/*",
+        "https://music.youtube.com/*",
+        "https://chatgpt.com/*",
+        "https://claude.ai/*",
+        "https://gemini.google.com/*",
+        "https://chzzk.naver.com/*"
+      ],
+      "js": [
+        "frame-nosw.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true,
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://www.youtube.com/*",
+        "https://music.youtube.com/*"
+      ],
+      "js": [
+        "content-youtube.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": true
+    },
+    {
+      "matches": [
+        "https://chzzk.naver.com/*"
+      ],
+      "js": [
+        "chzzk-frame.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true
+    },
+    {
+      "matches": [
+        "https://gemini.google.com/*"
+      ],
+      "js": [
+        "ai-prompt.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "sounds/*.wav",
+        "island.html",
+        "app.js",
+        "app.css",
+        "theme.css",
+        "icons/*",
+        "electron-shim.js",
+        "lite.js",
+        "lite.css",
+        "newtab-music.css",
+        "newtab-music.js",
+        "lyrics.js"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ],
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
+}

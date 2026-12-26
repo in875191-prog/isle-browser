@@ -1,0 +1,28 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>섬 뮤직</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%237b5cff'/%3E%3Ctext x='16' y='22' font-size='18' text-anchor='middle' fill='white'%3E♪%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="music.css"></head><body>
+<header id="top">
+ <button id="home" class="rnd" title="홈">⌂</button>
+ <div id="sbox"><span class="mg">⌕</span><input id="q" placeholder="어떤 곡을 감상하고 싶으세요?  (유튜브에서 검색)" autocomplete="off" spellcheck="false"><button id="qx" hidden>✕</button></div>
+ <div class="sp"></div>
+ <button id="mini" class="rnd" title="미니 플레이어">▣</button>
+</header>
+<div id="body">
+ <aside id="lib" class="card">
+  <div class="lh"><b>▥ 내 라이브러리</b><button id="newPl" class="ib" title="새 재생목록">＋</button></div>
+  <div class="chips" id="chips"><button data-f="all" class="on">전체</button><button data-f="pl">재생목록</button><button data-f="yt">YouTube</button></div>
+  <div id="libList"></div>
+ </aside>
+ <main id="main" class="card"></main>
+ <aside id="rp" class="card" hidden></aside>
+</div>
+<footer id="bar">
+ <div class="np"><img id="bArt" alt=""><div class="t"><b id="bTitle">재생 중인 곡이 없어요</b><span id="bArtist"></span></div><button id="bLike" class="ic" title="좋아요">♡</button><button id="bMix" title="이 곡으로 믹스 만들기">믹스</button></div>
+ <div class="ctr">
+  <div class="btns"><button id="bShuf" class="ic" title="셔플">⤮</button><button id="bPrev" class="ic">⏮</button><button id="bPlay" class="play">▶</button><button id="bNext" class="ic">⏭</button><button id="bRep" class="ic" title="반복">⟳</button></div>
+  <div class="seek"><span id="tCur">0:00</span><input id="seek" type="range" min="0" max="1000" value="0"><span id="tDur">0:00</span></div>
+ </div>
+ <div class="rt"><button id="bVid" class="ic" title="영상 보기/숨기기">🎬</button><button id="bLyr" class="ic" title="가사 보기">🎤</button><button id="bQ" class="ic" title="재생 중 · 대기열 패널">☰</button><button id="bStop" class="ic" title="음악 끄기">■</button><span class="vi">🔊</span><input id="vol" type="range" min="0" max="100" value="100"></div>
+</footer>
+<div id="menu" hidden></div><div id="toast" hidden></div>
+<script src="music.js"></script></body></html>
