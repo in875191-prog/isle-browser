@@ -1,5 +1,46 @@
 [
   {
+    "version": "1.5.6",
+    "date": "2026-12-27",
+    "title": "더 가볍고 빠르게",
+    "body": [
+      "켜는 속도와 메모리, CPU 사용을 줄였습니다.",
+      "",
+      "- 켤 때 보고 있던 탭만 먼저 불러오고, 나머지는 누를 때 불러옵니다. 설정에서 끌 수 있습니다",
+      "- 새 탭을 가만히 두면 별과 하늘 배경이 멈춰 CPU를 거의 쓰지 않습니다. 마우스를 움직이면 다시 움직입니다",
+      "- 다운로드 창을 처음 쓸 때만 불러옵니다",
+      "- 막은 광고 수를 세느라 화면을 너무 자주 고치던 것을 줄였습니다",
+      "- 설치 파일이 작아졌습니다",
+      "- 누르면 오류만 나던 섬 패널의 단추와 쓰지 않는 코드를 지웠습니다"
+    ],
+    "en": {
+      "title": "Lighter and faster",
+      "body": [
+        "Startup time, memory and CPU use have been reduced.",
+        "",
+        "- Only the tab you were on loads at startup, and the others load when you click them. You can turn this off in Settings",
+        "- When a new tab is left alone, the stars and sky stop moving and use almost no CPU. They move again when you move the mouse",
+        "- The downloads window loads only when first used",
+        "- The blocked ad counter no longer refreshes the screen too often",
+        "- The installer is smaller",
+        "- Removed a button in the Isle panel that only showed an error, along with unused code"
+      ]
+    },
+    "ja": {
+      "title": "より軽く、速く",
+      "body": [
+        "起動時間とメモリ、CPUの使用量を減らしました。",
+        "",
+        "- 起動時は見ていたタブだけを先に読み込み、ほかはクリックしたときに読み込みます。設定でオフにできます",
+        "- 新しいタブをそのままにしておくと、星と空の動きが止まり、CPUをほとんど使いません。マウスを動かすとまた動きます",
+        "- ダウンロード画面は初めて使うときだけ読み込みます",
+        "- ブロックした広告の数を数えるために、画面を更新しすぎていた点を改善しました",
+        "- インストーラーが小さくなりました",
+        "- 押してもエラーになるだけだったIsleパネルのボタンと、使っていないコードを削除しました"
+      ]
+    }
+  },
+  {
     "version": "1.5.5",
     "date": "2026-12-27",
     "title": "치지직 최고 화질 보강",
