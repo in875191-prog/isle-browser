@@ -623,8 +623,11 @@ function installNet(ses = session.defaultSession) {
   const fromExt = (d) => { try { return isExtUrl(d.frame?.parent?.url) || isExtUrl(d.referrer) || isExtUrl(d.webContents?.getURL()); } catch { return false; } };
   // 새 탭 배경으로 튼 유튜브 영상이 유튜브 계정의 시청 기록에 남지 않게, 배경 창에서 보내는 시청 알림만 막는다
   const bgWatch = (d) => { if (!/^https:\/\/[\w.-]*youtube\.com\/api\/stats\/(playback|delayplay|watchtime)\b/.test(d.url)) return false; try { for (let f = d.frame; f; f = f.parent) if (String(f.name).startsWith("isle-bg")) return true; } catch {} return false; };
+  // 치지직 낮은 화질 → 최고 화질 (lib/chzq.js)
+  const chzPick = require("./lib/chzq.js").make(async (u) => { const c = new AbortController(), t = setTimeout(() => c.abort(), 2500); try { const r = await ses.fetch(u, { signal: c.signal, headers: { Referer: "https://chzzk.naver.com/" } }); return r.ok ? await r.text() : null; } finally { clearTimeout(t); } });
   wr.onBeforeRequest({ urls: ["<all_urls>"] }, (d, cb) => {
     if (bgWatch(d)) return cb({ cancel: true });
+    if (settings.chzzkMax !== false && /chunklist[^/]*\.m3u8/.test(d.url) && fromChzzk(d)) return void chzPick(d.url).then((u) => cb(u ? { redirectURL: u } : {}), () => cb({}));
     // 치지직은 광고 요청이 막히면 '광고 차단' 안내를 띄운다 — 요청은 통과시키고 광고 응답만 crackle 이 광고 없는 응답으로 바꾼다
     if (settings.chzzkMax !== false && fromChzzk(d)) return cb({});
     return blocker && settings.adblock !== false && !adAllowed(d) ? blocker.onBeforeRequest(d, cb) : cb({});
