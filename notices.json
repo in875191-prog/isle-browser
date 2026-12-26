@@ -1,5 +1,53 @@
 [
   {
+    "id": "2026-12-26-mouse",
+    "date": "2026-12-26",
+    "tag": "수정",
+    "title": "모바일판 1.1.3: 마우스 클릭이 되지 않던 문제 수정",
+    "body": [
+      "Android 모바일판을 마우스와 함께 쓸 때, 화살표는 움직이지만 웹페이지가 눌리지 않던 문제를 고쳤습니다. 폰이나 태블릿을 모니터에 연결해 쓰는 경우에 나타났습니다.",
+      "",
+      "### 고친 점",
+      "- 웹페이지에서 마우스 클릭과 휠 스크롤이 됩니다",
+      "- 링크와 글 위에서 화살표 모양이 바뀝니다",
+      "",
+      "### 받는 방법",
+      "[다운로드](download.html)에서 모바일판을 받아 그대로 덮어 설치해 주세요. 탭과 설정은 유지됩니다.",
+      "",
+      "알려 주신 분께 감사드립니다."
+    ],
+    "en": {
+      "title": "Mobile 1.1.3: fixed mouse clicks not working",
+      "body": [
+        "Fixed a problem in the Android edition where the pointer moved but web pages could not be clicked with a mouse. It appeared when a phone or tablet was used with a monitor.",
+        "",
+        "### What changed",
+        "- Mouse clicks and wheel scrolling work on web pages",
+        "- The pointer changes shape over links and text",
+        "",
+        "### How to update",
+        "Get the mobile edition from [Downloads](download.html) and install it over the current one. Your tabs and settings are kept.",
+        "",
+        "Thank you to the person who reported this."
+      ]
+    },
+    "ja": {
+      "title": "モバイル版1.1.3: マウスのクリックが効かない問題を修正",
+      "body": [
+        "Android版をマウスで使うとき、ポインターは動くのにウェブページをクリックできない問題を修正しました。スマホやタブレットをモニターにつないで使う場合に起きていました。",
+        "",
+        "### 修正した点",
+        "- ウェブページでマウスのクリックとホイールスクロールが使えます",
+        "- リンクや文字の上でポインターの形が変わります",
+        "",
+        "### 更新方法",
+        "[ダウンロード](download.html)からモバイル版を入手し、そのまま上書きインストールしてください。タブと設定は残ります。",
+        "",
+        "お知らせくださった方に感謝いたします。"
+      ]
+    }
+  },
+  {
     "id": "2026-12-25-story",
     "date": "2026-12-25",
     "tag": "안내",
