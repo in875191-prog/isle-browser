@@ -5,8 +5,8 @@
   if (!cv) return;
   const g = cv.getContext('2d', { alpha: true, desynchronized: true });
   const still = false;
-  const FPS_MS = 1000 / 20;
-  // rAF는 화면이 60번 깨어나 CPU를 먹는다 → 별은 20fps면 충분하니 타이머로 필요할 때만 깨운다
+  const FPS_MS = 1000 / 15;
+  // rAF는 화면이 60번 깨어나 CPU를 먹는다 → 별은 15fps면 충분하니 타이머로 필요할 때만 깨운다
   const req = f => setTimeout(() => f(performance.now()), FPS_MS - 4);
   let W = 0, H = 0, dpr = 1, small = [], big = [], shoot = null, nextShoot = 0, raf = 0, last = 0;
   const rnd = (a, b) => a + Math.random() * (b - a);
@@ -76,7 +76,7 @@
   }
 
   function paused() {
-    return document.hidden || document.body.classList.contains('has-wall') || document.body.classList.contains('eco') || document.documentElement.classList.contains('lite') || document.documentElement.classList.contains('no-bg') || document.body.classList.contains('mu-open');
+    return document.hidden || document.body.classList.contains('idle') || document.body.classList.contains('has-wall') || document.body.classList.contains('eco') || document.documentElement.classList.contains('lite') || document.documentElement.classList.contains('no-bg') || document.body.classList.contains('mu-open');
   }
 
   let once = false;
@@ -199,6 +199,17 @@
     if (!eco()) stillDrawn = false;
   };
   let stillDrawn = false;
+  // 20초 동안 아무것도 하지 않거나 다른 창을 보고 있으면 별과 하늘을 그 자리에 멈춰 둔다 (CPU · 배터리)
+  let idleT = 0;
+  const rest = () => document.body.classList.add('idle');
+  const stir = () => {
+    clearTimeout(idleT);
+    idleT = setTimeout(rest, 2e4);
+    if (document.body.classList.contains('idle') && document.hasFocus()) document.body.classList.remove('idle');
+  };
+  for (const k of [ 'pointermove', 'pointerdown', 'keydown', 'wheel', 'focus' ]) addEventListener(k, stir, { passive: true });
+  addEventListener('blur', rest);
+  stir();
   let rz = 0;
   size();
   go();

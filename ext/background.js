@@ -702,17 +702,11 @@ async function applyLaunch() {
   });
 }
 chrome.action.onClicked.addListener((tab) => {
-  if (isNewTab(tab.url) && tab.id != null) {
-    void chrome.runtime.sendMessage({ type: "newtab-island", tabId: tab.id, mode: "toggle" }).catch(() => {
-    });
-    return;
-  }
   if (!scriptable(tab.url) && tab.windowId != null) {
     void chrome.sidePanel.open({ windowId: tab.windowId }).catch(() => {
     });
     return;
   }
-  void injectIsland(tab, "toggle");
 });
 var menuJob = Promise.resolve();
 function buildMenus() {
@@ -721,7 +715,6 @@ function buildMenus() {
 function buildMenusNow(done) {
   chrome.contextMenus.removeAll(() => {
     const add = (id, title, contexts, extra = {}) => chrome.contextMenus.create({ id, title, contexts, ...extra });
-    add("page-island", "섬 열기 (Alt+M)", ["page"]);
     add("link-ytfav", "유튜브 즐겨찾기에 넣기", ["link"], { targetUrlPatterns: ["*://www.youtube.com/watch*", "*://youtu.be/*", "*://www.youtube.com/shorts/*"] });
     add("link-ytplay", "유튜브에서 지금 틀기", ["link"], { targetUrlPatterns: ["*://www.youtube.com/watch*", "*://youtu.be/*"] });
     done();
@@ -925,42 +918,10 @@ async function syncYtNoAds() {
   await reg().catch(() => new Promise((r) => setTimeout(r, 2e3)).then(() => chrome.scripting.unregisterContentScripts({ ids: ["isle-yt-noads"] }).catch(() => {
   })).then(reg)).catch((e) => console.warn("yt noads", e));
 }
-async function syncNotch(applyToOpenTabs = false) {
-  live.notchEverywhere = false;
-  // 서비스 워커가 깰 때마다 지웠다 다시 달면, 그 사이에 열린 페이지는 노치를 못 받는다
-  if (!applyToOpenTabs && live.notchEverywhere) {
-    const had = await chrome.scripting.getRegisteredContentScripts({ ids: ["isle-notch"] }).catch(() => []);
-    if (had.length) return;
-  }
+/** 예전 판에서 등록한 '페이지 위 섬'이 남아 있으면 치운다 */
+async function syncNotch() {
   await chrome.scripting.unregisterContentScripts({ ids: ["isle-notch"] }).catch(() => {
   });
-  if (live.notchEverywhere) {
-    await chrome.scripting.registerContentScripts([{
-      id: "isle-notch",
-      js: ["island-boot.js", "island.js"],
-      matches: ["http://*/*", "https://*/*"],
-      excludeMatches: ["https://chromewebstore.google.com/*", "https://chrome.google.com/webstore/*"],
-      runAt: "document_idle",
-      allFrames: false
-    }]).catch((e) => console.warn("notch", e));
-  }
-  if (!applyToOpenTabs) return;
-  const tabs = await chrome.tabs.query({}).catch(() => []);
-  for (const t of tabs) {
-    if (t.id == null || !scriptable(t.url) || t.discarded) continue;
-    if (live.notchEverywhere) {
-      void chrome.scripting.executeScript({ target: { tabId: t.id }, files: ["island-boot.js", "island.js"] }).catch(() => {
-      });
-    } else {
-      void chrome.scripting.executeScript({ target: { tabId: t.id }, func: () => {
-        const w = window;
-        document.querySelector("isle-island")?.remove();
-        w.__isleIsland = void 0;
-        w.__islePinned = false;
-      } }).catch(() => {
-      });
-    }
-  }
 }
 async function syncCustomAiScripts() {
   // AI 사이트에 질문을 넣던 스크립트는 뺐어요 · 예전에 등록된 것만 치운다
@@ -971,7 +932,6 @@ async function syncCustomAiScripts() {
 }
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   const id = String(info.menuItemId);
-  if (id === "page-island") return toggleIsland(tab);
   const vid = info.linkUrl ? videoIdOf(info.linkUrl) : null;
   if (vid && id === "link-ytfav") {
     await Favorites.add({ id: vid, title: info.selectionText || "유튜브 영상", channel: "", thumb: thumbOf(vid) });
@@ -1039,18 +999,12 @@ async function resumeYt(st, fromTab) {
     if (st.windowId != null) await chrome.windows.get(st.windowId);
     if (!t) [t] = await chrome.tabs.query(st.windowId != null ? { active: true, windowId: st.windowId } : { active: true, lastFocusedWindow: true });
     await chrome.storage.session.set({ ytResume: { url, at: Date.now() } });
-    if (t?.id != null && isNewTab(t.url)) {
-      const r = await chrome.runtime.sendMessage({ type: "newtab-island", tabId: t.id, mode: "resume" }).catch(() => null);
-      if (r?.ok) return;
-    }
-    if (await injectIsland(t, "resume")) return;
     await chrome.storage.session.remove("ytResume");
     await chrome.tabs.create({ url, active: false, windowId: st.windowId, index: t ? t.index + 1 : void 0 });
   } catch {
   }
 }
 chrome.commands.onCommand.addListener(async (command, tab) => {
-  if (command === "toggle-island") return toggleIsland(tab);
   if (command === "yt-toggle") return void controlYouTube("toggle");
   if (command === "yt-next") return void controlYouTube("next");
 });
@@ -1061,47 +1015,8 @@ async function activeTab() {
 function scriptable(url) {
   return !!url && /^(https?|file):/.test(url) && !/^https:\/\/chromewebstore\.google\.com/.test(url) && !/^https:\/\/chrome\.google\.com\/webstore/.test(url);
 }
-async function injectIsland(t, mode) {
-  return false; // 페이지 위에 섬을 띄우지 않는다
-  if (!t?.id || !scriptable(t.url)) return false;
-  try {
-    await chrome.scripting.executeScript({ target: { tabId: t.id }, func: (m) => {
-      window.__isleWant = m;
-    }, args: [mode] });
-    await chrome.scripting.executeScript({ target: { tabId: t.id }, files: ["island.js"] });
-    return true;
-  } catch {
-    return false;
-  }
-}
 function isNewTab(url) {
   return !!url && (url.startsWith("chrome://newtab") || url.startsWith(chrome.runtime.getURL("newtab.html")));
-}
-async function toggleIsland(tab) {
-  return;
-  const t = tab?.id ? tab : await activeTab();
-  if (t?.id != null && isNewTab(t.url)) {
-    const r = await chrome.runtime.sendMessage({ type: "newtab-island", tabId: t.id, mode: "toggle" }).catch(() => null);
-    if (r?.ok) return;
-  }
-  if (await injectIsland(t, "toggle")) return;
-  if (t?.windowId != null) {
-    try {
-      await chrome.sidePanel.open({ windowId: t.windowId });
-    } catch {
-    }
-  }
-}
-async function openIslandFrom(view, windowId) {
-  const [t] = await chrome.tabs.query(windowId != null ? { active: true, windowId } : { active: true, lastFocusedWindow: true });
-  if (t?.id != null && isNewTab(t.url)) {
-    await chrome.storage.session.set({ handoff: { view: view ?? "home", at: Date.now() } });
-    const r = await chrome.runtime.sendMessage({ type: "newtab-island", tabId: t.id, mode: "open" }).catch(() => null);
-    if (r?.ok) return { ok: true };
-  }
-  if (!t?.id || !scriptable(t.url)) return { ok: false, error: "이 페이지(설정·새 탭 등)에는 섬을 띄울 수 없어요. 보통 웹페이지에서 해 보세요." };
-  await chrome.storage.session.set({ handoff: { view: view ?? "home", at: Date.now() } });
-  return await injectIsland(t, "open") ? { ok: true } : { ok: false, error: "이 페이지에는 섬을 띄울 수 없어요." };
 }
 var YT_LABEL = {
   pause: "일시정지",
@@ -1288,8 +1203,6 @@ async function handle(msg, sender) {
     case "ytOpen":
       await openInYouTubeTab(msg.url);
       return null;
-    case "island-open":
-      return openIslandFrom(msg.view, msg.windowId);
     case "feed-refresh":
       return runFeed(!!msg.force);
     case "mail-refresh":

@@ -14,7 +14,8 @@ button,input,select{font:inherit;color:inherit}
   radial-gradient(55% 45% at 18% 78%,rgba(255,120,200,.20),transparent 70%),
   radial-gradient(45% 40% at 55% 55%,rgba(90,170,255,.16),transparent 70%),
   linear-gradient(180deg,#0a0f2e 0%,#151245 45%,#2a1858 80%,#3a1e62 100%);
-  animation:sky 40s ease-in-out infinite alternate}
+  animation:sky 40s steps(80) infinite alternate}
+body.idle #sky{animation-play-state:paused}
 @keyframes sky{to{filter:hue-rotate(-18deg) brightness(1.08)}}
 #stars{position:absolute;inset:0;pointer-events:none}
 body.has-wall #sky, body.has-wall #stars{display:none}

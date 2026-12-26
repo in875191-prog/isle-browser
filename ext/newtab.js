@@ -307,7 +307,6 @@ function syncUi(){
   });
 }
 /* 섬 설정은 newtab-isle.js 가 나중에 값을 넣는다 → 그때도 맞추기 */
-$('islandMode').addEventListener('segsync', syncUi);
 function drawWallPrev(){
   const box=$('wallPrev'); box.querySelectorAll('img,video,.kind').forEach(x=>x.remove());
   if(body.classList.contains('is-yt')){

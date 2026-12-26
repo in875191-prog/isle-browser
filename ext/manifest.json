@@ -48,12 +48,6 @@
       },
       "description": "섬 켜기 (설정에 따라 섬 또는 사이드바)"
     },
-    "toggle-island": {
-      "suggested_key": {
-        "default": "Alt+M"
-      },
-      "description": "지금 페이지 위에 섬 열기/닫기"
-    },
     "yt-toggle": {
       "suggested_key": {
         "default": "Alt+Shift+P"
@@ -113,27 +107,6 @@
         "ai-prompt.js"
       ],
       "run_at": "document_idle"
-    }
-  ],
-  "web_accessible_resources": [
-    {
-      "resources": [
-        "sounds/*.wav",
-        "island.html",
-        "app.js",
-        "app.css",
-        "theme.css",
-        "icons/*",
-        "electron-shim.js",
-        "lite.js",
-        "lite.css",
-        "newtab-music.css",
-        "newtab-music.js",
-        "lyrics.js"
-      ],
-      "matches": [
-        "<all_urls>"
-      ]
     }
   ],
   "chrome_url_overrides": {

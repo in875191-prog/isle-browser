@@ -14273,14 +14273,6 @@
       tabBtns.set(id, b);
       tabs.append(b);
     }
-    const dock = h(
-      "button",
-      {
-        title: mode === "island" ? "사이드바로 보내기" : "페이지 위 섬으로",
-        onclick: () => (mode === "island" ? toPanel() : toIsland()),
-      },
-      svg(mode === "island" ? ICON.sidebar : ICON.island, 15, 1.7),
-    );
     const gear = h("button", { title: "설정", onclick: () => console.log("\u0001ISLE_OPEN\u0001panel") });
     const speaker = h("button", { title: "소리", onclick: () => void ctx.saveSettings({ sound: !settings.sound }) });
     const close = mode === "island" ? h("button", { title: "닫기 (Esc)", onclick: () => post({ isle: "close" }) }, svg(ICON.close, 13, 1.8)) : null;
@@ -14342,7 +14334,7 @@
       window.setTimeout(() => void pollStat(), 700);
       window.setInterval(() => void pollStat(), 2500);
     }
-    const header = h("div", { id: "header" }, tabs, IN_ISLE_BROWSER ? null : stat, h("div", { class: "header-actions" }, dock, hideBtn, gear, speaker, close));
+    const header = h("div", { id: "header" }, tabs, IN_ISLE_BROWSER ? null : stat, h("div", { class: "header-actions" }, hideBtn, gear, speaker, close));
     let feedNew = { x: 0, yt: 0, mail: 0, chzzk: 0 };
     async function countFeed() {
       const f = await readFeed();
@@ -14561,18 +14553,6 @@
           flashNote("툴바의 섬 아이콘(또는 Alt+Shift+M)을 누르면 사이드바로 열려요");
         },
       );
-    }
-    async function toIsland() {
-      const v = view.id === "approval" ? prevView : view.id;
-      const r = await chrome.runtime.sendMessage({ type: "island-open", view: v, windowId });
-      if (r?.ok) {
-        Sound.play("open");
-        window.setTimeout(() => window.close(), 120);
-      } else {
-        Sound.play("error");
-        ctx.react("error");
-        flashNote(r?.error ?? "이 페이지에는 섬을 띄울 수 없어요");
-      }
     }
     const note = h("div", { id: "note" });
     app.append(note);

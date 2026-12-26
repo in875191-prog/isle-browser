@@ -1243,7 +1243,9 @@
 "이어서 틀 곡을 찾지 못했어요": "Couldn't find a song to play next",
 "이미지 복사": "Copy image",
 "이 이미지는 복사하지 못했어요.": "This image couldn't be copied.",
-"사이트가 막아 둔 이미지일 수 있어요. 이미지 저장을 써 보세요.": "The site may be blocking it. Try saving the image instead."
+"사이트가 막아 둔 이미지일 수 있어요. 이미지 저장을 써 보세요.": "The site may be blocking it. Try saving the image instead.",
+"보고 있던 탭만 먼저 불러오기": "Load only the tab you were on",
+"나머지 탭은 누를 때 불러와서 빨리 켜지고 메모리를 덜 써요": "Other tabs load when you click them, so the browser starts faster and uses less memory"
 },
 "p": [
 [

@@ -47,6 +47,7 @@ const DEFAULTS = {
   chzzkMax: true,
   sleepMin: 15,
   restoreTabs: true,
+  lazyTabs: true, // 켤 때 보고 있던 탭만 불러오고 나머지는 누를 때 불러온다
   lang: "auto",
   askDownload: false,
   dlPop: true,
@@ -98,7 +99,7 @@ function setKey(k) {
   if (!k) { settings.apiKeyEnc = ""; return; }
   settings.apiKeyEnc = (safeStorage.isEncryptionAvailable() ? safeStorage.encryptString(k) : Buffer.from(k, "utf8")).toString("base64");
 }
-const publicSettings = () => ({ ...settings, profTabs: undefined, apiKeyEnc: undefined, hasKey: !!settings.apiKeyEnc, extLoaded: !!extId, blocked });
+const publicSettings = () => ({ ...settings, profTabs: undefined, tabInfo: undefined, apiKeyEnc: undefined, hasKey: !!settings.apiKeyEnc, extLoaded: !!extId, blocked });
 
 // ── 주소 해석 ────────────────────────────────────────────────
 function newTabUrl() { return extId ? `chrome-extension://${extId}/newtab.html#browser` : "file://" + path.join(__dirname, "shell", "newtab.html"); }
@@ -219,7 +220,19 @@ function dlAgain(d) {
   if (!/^(https?|blob|data):/i.test(url)) return false;
   try { d.ses.downloadURL(url); dlList = dlList.filter((x) => x !== d); return true; } catch { return false; }
 }
+/** 다운로드 창: 처음 쓸 때 만든다 (안 쓰면 메모리를 차지하지 않게) */
+function dlMake() {
+  if (dlView || !win || win.isDestroyed()) return;
+  dlView = new WebContentsView({ webPreferences: { preload: path.join(__dirname, "preload-shell.js"), sandbox: true, contextIsolation: true } });
+  dlView.setBackgroundColor("#00000000"); dlView.setVisible(false); dlWC = dlView.webContents;
+  dlWC.on("before-input-event", (e, i) => { if (i.type === "keyDown" && i.key === "Escape") dlShow(false); });
+  win.contentView.addChildView(dlView);
+  dlWC.once("did-finish-load", () => dlSend());
+  dlView.webContents.loadFile(path.join(__dirname, "shell", "downloads.html")).catch(() => {});
+  dlWC.on("cursor-changed", () => { dlHover = true; clearTimeout(dlView._h); dlView._h = setTimeout(() => { dlHover = false; }, 1500); });
+}
 function dlShow(on, auto) {
+  if (on) dlMake();
   clearTimeout(dlTimer); const was = dlOpen; dlOpen = on; layout(); if (was !== on) dlSend();
   if (on && auto) dlTimer = setTimeout(() => { if (!dlHover && !dlList.some((d) => d.state === "progressing")) dlShow(false); else dlShow(true, true); }, 6000);
 }
@@ -317,6 +330,11 @@ function createTab(input, select = true) {
   return tab;
 }
 
+/** 아직 불러오지 않은 탭: 이름과 아이콘만 있고, 누르면 wake() 가 연다 */
+function restTab(url, info) { tabs.push({ id: nextId++, view: null, url, title: (info && info.t) || hnOf(url).replace(/^www\./, ""), favicon: (info && info.f) || "", loading: false, sleeping: true, lastActive: Date.now() }); push(); }
+const tabInfo = () => Object.fromEntries(tabs.filter((t) => !t.music && /^https?:/.test(t.url || "")).slice(0, 200).map((t) => [t.url, { t: String(t.title || "").slice(0, 120), f: String(t.favicon || "").length < 2000 ? t.favicon : "" }]));
+/** 저장해 둔 탭을 다시 연다. 마지막 것만 바로 불러온다 */
+function restore(list, info) { list.forEach((u, i) => { const last = i === list.length - 1; if (last || settings.lazyTabs === false || !/^https?:/.test(u)) createTab(u, last); else restTab(u, info && info[u]); }); }
 function wake(tab) {
   if (!tab.sleeping) return;
   const { view } = makeView(tab.url);
@@ -389,12 +407,12 @@ function navigate(text) {
 function switchProfile(id) {
   const ps = settings.profiles || []; if (!ps.some((p) => p.id === id) || id === curProfile().id) return false;
   const keep = (u) => u && !/^(data:|chrome-extension:)/.test(u) && !/shell\/settings\.html/.test(u);
-  settings.profTabs = { ...(settings.profTabs || {}), [curProfile().id]: tabs.filter((t) => !t.music).map((t) => t.url).filter(keep) };
+  settings.tabInfo = { ...(settings.tabInfo || {}), ...tabInfo() }; settings.profTabs = { ...(settings.profTabs || {}), [curProfile().id]: tabs.filter((t) => !t.music).map((t) => t.url).filter(keep) };
   if (split) exitSplit();
   const old = tabs.filter((t) => !t.music && !/shell\/settings\.html/.test(t.url || "")).map((t) => t.id); // 설정 화면은 그대로 둔다
   settings.profile = id;
   const urls = (settings.profTabs[id] || []).filter(keep);
-  if (urls.length) urls.forEach((u, i) => createTab(u, i === urls.length - 1)); else createTab(null, true);
+  if (urls.length) restore(urls, settings.tabInfo); else createTab(null, true);
   for (const tid of old) { const i = tabs.findIndex((t) => t.id === tid); if (i < 0) continue; const [t] = tabs.splice(i, 1); if (t.view) { detach(t); try { t.view.webContents.close(); } catch {} } }
   saveSettings(); layout(); push(); return true;
 }
@@ -411,7 +429,7 @@ function openWelcome() {
 function applyWelcome(ch) {
   ch = ch && typeof ch === "object" ? ch : {};
   const b = (k) => (typeof ch[k] === "boolean" ? ch[k] : undefined);
-  for (const k of ["adblock", "ytAdskip", "chzzkMax", "restoreTabs", "suggest", "sysCard"]) if (b(k) !== undefined) settings[k] = b(k);
+  for (const k of ["adblock", "ytAdskip", "chzzkMax", "restoreTabs", "lazyTabs", "suggest", "sysCard"]) if (b(k) !== undefined) settings[k] = b(k);
   if (typeof ch.sleep === "boolean") settings.sleepMin = ch.sleep ? 15 : 0;
   if (["claude", "chatgpt", "gemini"].includes(ch.aiSite)) settings.aiSite = ch.aiSite;
   if (["system", "light", "dark"].includes(ch.theme)) { settings.theme = ch.theme; applyTheme(); }
@@ -739,7 +757,7 @@ async function setupAdblock() {
     const { ElectronBlocker } = require("@ghostery/adblocker-electron");
     const cache = path.join(app.getPath("userData"), "adblock-engine.bin");
     blocker = await ElectronBlocker.fromPrebuiltAdsAndTracking(fetch, { path: cache, read: fs.promises.readFile, write: fs.promises.writeFile });
-    blocker.on("request-blocked", () => { blocked++; push(); });
+    let bt = null; blocker.on("request-blocked", () => { blocked++; if (!bt) bt = setTimeout(() => { bt = null; push(); }, 1000); });
   } catch (e) { console.error("[adblock]", e?.message || e); }
 }
 
@@ -1149,14 +1167,14 @@ async function start() {
   shellWC.on("before-input-event", (e, i) => onKey(i, e));
   win.on("resize", layout); win.on("maximize", layout); win.on("unmaximize", layout);
   win.on("enter-full-screen", layout); win.on("leave-full-screen", layout);
-  await win.loadFile(path.join(__dirname, "shell", "index.html"));
+  const base = win.loadFile(path.join(__dirname, "shell", "index.html"));
   leftOpen = !!settings.leftPinned;
   leftView = new WebContentsView({ webPreferences: { preload: path.join(__dirname, "preload-shell.js"), sandbox: true, contextIsolation: true } });
   leftView.setBackgroundColor("#00000000");
   leftWC = leftView.webContents;
   leftWC.on("before-input-event", (e, i) => onKey(i, e));
   win.contentView.addChildView(leftView);
-  await leftWC.loadFile(path.join(__dirname, "shell", "left.html"));
+  const left = leftWC.loadFile(path.join(__dirname, "shell", "left.html"));
   // 가로 탭 구성용 막대 (주소창 + 탭 줄)
   barView = new WebContentsView({ webPreferences: { preload: path.join(__dirname, "preload-shell.js"), sandbox: true, contextIsolation: true } });
   barView.setBackgroundColor("#00000000"); barView.setVisible(false); barWC = barView.webContents;
@@ -1164,12 +1182,6 @@ async function start() {
   barWC.on("did-finish-load", () => push());
   win.contentView.addChildView(barView);
   barWC.loadFile(path.join(__dirname, "shell", "bar.html")).catch(() => {});
-  dlView = new WebContentsView({ webPreferences: { preload: path.join(__dirname, "preload-shell.js"), sandbox: true, contextIsolation: true } });
-  dlView.setBackgroundColor("#00000000"); dlView.setVisible(false); dlWC = dlView.webContents;
-  dlWC.on("before-input-event", (e, i) => { if (i.type === "keyDown" && i.key === "Escape") dlShow(false); });
-  win.contentView.addChildView(dlView);
-  dlView.webContents.loadFile(path.join(__dirname, "shell", "downloads.html")).catch(() => {});
-  dlWC.on("cursor-changed", () => { dlHover = true; clearTimeout(dlView._h); dlView._h = setTimeout(() => { dlHover = false; }, 1500); });
   if (extId) {
     panelView = new WebContentsView({ webPreferences: { preload: path.join(__dirname, "preload-panel.js"), sandbox: true, contextIsolation: true } });
     panelView.setBackgroundColor("#00000000"); panelView.setBorderRadius?.(12); panelView.setVisible(false);
@@ -1184,11 +1196,12 @@ async function start() {
     win.contentView.addChildView(leftView);
   }
 
+  await base; await left;
   const saved = settings.restoreTabs === false ? [] : (settings.tabs || []).filter((u) => u && !/^data:/.test(u));
   const argUrl = process.argv.slice(1).find((a) => /^https?:\/\//i.test(a));
   if (ENV.ISLE_OPEN) createTab(ENV.ISLE_OPEN, true);
   else if (argUrl) { createTab(argUrl, true); }
-  else if (saved.length) saved.forEach((u, i) => createTab(u, i === saved.length - 1)); else createTab(null, true);
+  else if (saved.length) restore(saved, settings.tabInfo); else createTab(null, true);
   setInterval(sleepTabs, 60000);
   setInterval(throttleTabs, 4000);
   installNet();
@@ -1345,7 +1358,7 @@ async function selfTest() {
   app.quit();
 }
 
-app.on("before-quit", () => { settings.tabs = tabs.filter((t) => !t.music).map((t) => t.url).filter((u) => u && !/^(data:|chrome-extension:)/.test(u) && !/shell\/settings\.html/.test(u)); saveSettings(); });
+app.on("before-quit", () => { const keepInfo = new Set(Object.values(settings.profTabs || {}).flat()); settings.tabInfo = { ...Object.fromEntries(Object.entries(settings.tabInfo || {}).filter(([u]) => keepInfo.has(u))), ...tabInfo() }; settings.tabs = tabs.filter((t) => !t.music).map((t) => t.url).filter((u) => u && !/^(data:|chrome-extension:)/.test(u) && !/shell\/settings\.html/.test(u)); saveSettings(); });
 app.on("window-all-closed", () => app.quit());
 // ── macOS ──
 // 복사·붙여넣기(⌘C/⌘V)는 메뉴가 있어야 동작한다. 탭·주소창 단축키는 onKey 가 맡으므로 겹치는 항목은 넣지 않는다

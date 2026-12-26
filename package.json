@@ -1,7 +1,7 @@
 {
   "name": "isle-browser",
   "productName": "섬 브라우저",
-  "version": "1.5.5",
+  "version": "1.5.6",
   "description": "광고 차단 · AI 특화 · 가벼운 개인용 브라우저",
   "main": "main.js",
   "scripts": {
@@ -27,7 +27,11 @@
       "ext/**",
       "package.json",
       "LICENSE",
-      "THIRD-PARTY-NOTICES.txt"
+      "THIRD-PARTY-NOTICES.txt",
+      "!**/*.map",
+      "!**/*.d.ts",
+      "!node_modules/**/{esm,src,test,tests,docs}/**/*.ts",
+      "!node_modules/tldts-experimental/dist/{es6,index.umd*,index.esm*}/**"
     ],
     "publish": null,
     "win": {
@@ -105,7 +109,12 @@
       ],
       "artifactName": "isle-browser-${version}-linux-${arch}.${ext}",
       "syncDesktopName": true
-    }
+    },
+    "electronLanguages": [
+      "ko",
+      "en-US",
+      "ja"
+    ]
   },
   "license": "MIT",
   "author": "O.U",
