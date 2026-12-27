@@ -47,6 +47,7 @@ const DEFAULTS = {
   adAllow: "x.com\ntwitter.com\ntwimg.com\nt.co",
   ytAdskip: true, // 유튜브에도 uBlock Origin 규칙 적용
   ytUbo: true,
+  ytRule: "",
   ytPause: 0, // 유튜브가 재생을 막으면 이때까지 유튜브만 쉰다
   chzzkMax: true,
   sleepMin: 15,
@@ -772,7 +773,7 @@ async function registerDefaultBrowser() {
 
 // ── 광고 차단 (규칙: uBlock Origin · EasyList, 받기와 갱신은 lib/ubo.js) ──────
 let uboTimer = null, uboBusy = false;
-const uboFile = () => path.join(app.getPath("userData"), "adblock-rules2.bin");
+const uboFile = () => path.join(app.getPath("userData"), "adblock-rules3.bin");
 function uboUse() {
   const { ElectronBlocker } = require("@ghostery/adblocker-electron");
   const b = require("./lib/ubo.js").load(uboFile(), ElectronBlocker);
@@ -783,12 +784,15 @@ async function uboUpdate(force) { // 12시간마다 새 규칙을 받는다. 유
   if (uboBusy || !settings.adblock) return; const U = require("./lib/ubo.js");
   if (U.age(uboFile()) < (force ? 30 * 60e3 : 12 * 3600e3)) return;
   uboBusy = true;
-  try { await U.update(uboFile(), (u, o) => net.fetch(u, o)); uboUse(); } catch (e) { console.error("[adblock]", e?.message || e); } finally { uboBusy = false; }
+  try {
+    const yt = await U.update(uboFile(), (u, o) => net.fetch(u, o)); uboUse();
+    if (yt && yt !== settings.ytRule) { settings.ytRule = yt; settings.ytPause = 0; saveSettings(); } // 유튜브 규칙이 새로 나왔으면 쉬는 것을 끝내고 다시 해 본다
+  } catch (e) { console.error("[adblock]", e?.message || e); } finally { uboBusy = false; }
 }
 async function setupAdblock() {
   if (!settings.adblock) return;
   try { uboUse(); } catch (e) { if (e?.code !== "ENOENT") { console.error("[adblock]", e?.message || e); try { fs.unlinkSync(uboFile()); } catch {} } }
-  for (const f of ["adblock-engine.bin", "adblock-ubo.bin"]) fs.unlink(path.join(app.getPath("userData"), f), () => {}); // 갱신되지 않던 목록 · 1.6.0 의 잘못된 목록
+  for (const f of ["adblock-engine.bin", "adblock-ubo.bin", "adblock-rules2.bin"]) fs.unlink(path.join(app.getPath("userData"), f), () => {}); // 갱신되지 않던 목록 · 1.6.0 의 잘못된 목록
   if (!uboTimer) uboTimer = setInterval(() => void uboUpdate(), 3600e3);
   await uboUpdate();
 }
