@@ -45,7 +45,9 @@ const DEFAULTS = {
   searchEngine: "https://www.google.com/search?q=%s",
   adblock: true,
   adAllow: "x.com\ntwitter.com\ntwimg.com\nt.co",
-  ytAdskip: true,
+  ytAdskip: true, // 유튜브에도 uBlock Origin 규칙 적용
+  ytUbo: true,
+  ytPause: 0, // 유튜브가 재생을 막으면 이때까지 유튜브만 쉰다
   chzzkMax: true,
   sleepMin: 15,
   restoreTabs: true,
@@ -91,7 +93,7 @@ const aborters = new Map();
 
 // ── 설정 저장 ────────────────────────────────────────────────
 const sFile = () => path.join(app.getPath("userData"), "settings.json");
-function loadSettings() { try { const raw = JSON.parse(fs.readFileSync(sFile(), "utf8")); settings = { ...DEFAULTS, ...raw }; if (raw.onboarded === undefined) settings.onboarded = true; /* 이미 쓰던 사람은 첫 안내를 건너뛴다 */ } catch {} }
+function loadSettings() { try { const raw = JSON.parse(fs.readFileSync(sFile(), "utf8")); settings = { ...DEFAULTS, ...raw }; if (!raw.ytUbo) settings.ytAdskip = true; /* 1.5.9 에서 모두 꺼 둔 것을 새 방식으로 한 번 켠다 */ if (raw.onboarded === undefined) settings.onboarded = true; /* 이미 쓰던 사람은 첫 안내를 건너뛴다 */ } catch {} }
 function saveSettings() { try { fs.writeFileSync(sFile(), JSON.stringify(settings)); } catch {} }
 function getKey() {
   if (!settings.apiKeyEnc) return "";
@@ -638,6 +640,16 @@ function adAllowed(d) { // 광고 차단 예외 사이트 (설정에서 편집) 
   const hs = [page, hnOf(d.referrer), d.resourceType === "mainFrame" ? hnOf(d.url) : ""];
   return hs.some((h) => h && allowCache.list.some((a) => h === a || h.endsWith("." + a)));
 }
+// 유튜브 페이지(다른 사이트에 넣은 유튜브 포함)가 보내는 요청 — '유튜브 광고 제거'가 꺼져 있거나 쉬는 중이면 하나도 막지 않는다
+const YTH = /(^|\.)(youtube(-nocookie)?\.com|youtu\.be)$/;
+function ytFree(d) {
+  if (settings.ytAdskip && !ytPaused()) return false;
+  try { if (YTH.test(hnOf(d.url)) || YTH.test(hnOf(d.referrer))) return true; } catch {}
+  try { for (let f = d.frame; f; f = f.parent) if (YTH.test(hnOf(f.url))) return true; } catch {}
+  try { return YTH.test(hnOf(d.webContents && d.webContents.getURL && d.webContents.getURL())); } catch { return false; }
+}
+// 규칙은 '어느 페이지가 보낸 요청인지'로 갈린다. 리퍼러가 비어 있으면 요청한 화면의 주소로 채운다
+function srcOf(d) { if (d.referrer) return d; let u = ""; try { u = d.frame?.url || ""; } catch {} return /^https?:/.test(u) ? { ...d, referrer: u } : d; }
 const CHZ = /(^|\.)chzzk\.naver\.com$/i;
 function fromChzzk(d) { // 치지직 페이지가 보낸 요청(광고 감지용 요청 포함)은 막지 않는다 — 막히면 '광고 차단' 안내·저화질이 된다
   try { if (CHZ.test(hnOf(d.url))) return true; if (CHZ.test(hnOf(d.referrer))) return true; return CHZ.test(hnOf(d.webContents && d.webContents.getURL && d.webContents.getURL())); } catch { return false; }
@@ -657,7 +669,7 @@ function installNet(ses = session.defaultSession) {
     if (settings.chzzkMax !== false && /chunklist[^/]*\.m3u8/.test(d.url) && fromChzzk(d)) return void chzPick(d.url).then((u) => cb(u ? { redirectURL: u } : {}), () => cb({}));
     // 치지직은 광고 요청이 막히면 '광고 차단' 안내를 띄운다 — 요청은 통과시키고 광고 응답만 crackle 이 광고 없는 응답으로 바꾼다
     if (settings.chzzkMax !== false && fromChzzk(d)) return cb({});
-    return blocker && settings.adblock !== false && !adAllowed(d) ? blocker.onBeforeRequest(d, cb) : cb({});
+    return blocker && settings.adblock !== false && !adAllowed(d) && !ytFree(d) ? blocker.onBeforeRequest(srcOf(d), cb) : cb({});
   });
   // Electron 은 이 자리에 함수를 하나만 둔다(두 번째를 걸면 첫 번째가 사라짐) → 치지직 · 유튜브 퍼가기를 한 함수에서 처리
   wr.onBeforeSendHeaders({ urls: ["https://accounts.google.com/*", "https://accounts.youtube.com/*", "*://chzzk.naver.com/*", "*://*.chzzk.naver.com/*", "*://*.pstatic.net/*", "*://*.navercdn.com/*", "*://www.youtube.com/embed/*", "*://youtube.com/embed/*", "*://www.youtube-nocookie.com/embed/*"] }, (d, cb) => {
@@ -685,7 +697,7 @@ function installNet(ses = session.defaultSession) {
       let host = ""; try { host = new URL(d.url).hostname; } catch {}
       if (FRAME_HOSTS.test(host)) { mine = {}; for (const [k, v] of Object.entries(d.responseHeaders || {})) if (!STRIP.has(k.toLowerCase())) mine[k] = v; }
     }
-    if (blocker && settings.adblock !== false && !adAllowed(d) && !(settings.chzzkMax !== false && fromChzzk(d))) {
+    if (blocker && settings.adblock !== false && !adAllowed(d) && !ytFree(d) && !(settings.chzzkMax !== false && fromChzzk(d))) {
       const d2 = mine ? { ...d, responseHeaders: mine } : d;
       return blocker.onHeadersReceived(d2, (r) => cb(r && r.responseHeaders ? r : mine ? { responseHeaders: mine } : r || {}));
     }
@@ -760,15 +772,43 @@ async function registerDefaultBrowser() {
   return { ok, msg: ok ? "등록했어요. 열린 Windows 설정에서 '섬 브라우저'를 기본 웹 브라우저로 골라 주세요" : "등록 중 오류가 났어요" };
 }
 
-// ── 광고 차단 ────────────────────────────────────────────────
+// ── 광고 차단 (규칙: uBlock Origin · EasyList, 받기와 갱신은 lib/ubo.js) ──────
+let uboTimer = null, uboBusy = false;
+const uboFile = () => path.join(app.getPath("userData"), "adblock-ubo.bin");
+function uboUse() {
+  const { ElectronBlocker } = require("@ghostery/adblocker-electron");
+  const b = require("./lib/ubo.js").load(uboFile(), ElectronBlocker);
+  let bt = null; b.on("request-blocked", () => { blocked++; if (!bt) bt = setTimeout(() => { bt = null; push(); }, 1000); });
+  if (settings.adblock) blocker = b;
+}
+async function uboUpdate(force) { // 12시간마다 새 규칙을 받는다. 유튜브처럼 자주 바뀌는 곳은 규칙이 오래되면 막힌다
+  if (uboBusy || !settings.adblock) return; const U = require("./lib/ubo.js");
+  if (U.age(uboFile()) < (force ? 30 * 60e3 : 12 * 3600e3)) return;
+  uboBusy = true;
+  try { await U.update(uboFile(), (u, o) => net.fetch(u, o)); uboUse(); } catch (e) { console.error("[adblock]", e?.message || e); } finally { uboBusy = false; }
+}
 async function setupAdblock() {
   if (!settings.adblock) return;
+  try { uboUse(); } catch (e) { if (e?.code !== "ENOENT") { console.error("[adblock]", e?.message || e); try { fs.unlinkSync(uboFile()); } catch {} } }
+  fs.unlink(path.join(app.getPath("userData"), "adblock-engine.bin"), () => {}); // 갱신되지 않던 예전 목록
+  if (!uboTimer) uboTimer = setInterval(() => void uboUpdate(), 3600e3);
+  await uboUpdate();
+}
+// 페이지에 넣을 숨김 규칙과 처리 스크립트. 페이지가 시작되기 전에 넣어야 해서 바로 돌려준다
+function uboPage(url) {
   try {
-    const { ElectronBlocker } = require("@ghostery/adblocker-electron");
-    const cache = path.join(app.getPath("userData"), "adblock-engine.bin");
-    blocker = await ElectronBlocker.fromPrebuiltAdsAndTracking(fetch, { path: cache, read: fs.promises.readFile, write: fs.promises.writeFile });
-    let bt = null; blocker.on("request-blocked", () => { blocked++; if (!bt) bt = setTimeout(() => { bt = null; push(); }, 1000); });
-  } catch (e) { console.error("[adblock]", e?.message || e); }
+    if (!blocker || settings.adblock === false || !/^https?:/.test(url) || isLogin(url)) return null;
+    const h = hnOf(url), d = { url, referrer: "", resourceType: "mainFrame" };
+    if (adAllowed(d) || ytFree(d) || (settings.chzzkMax !== false && CHZ.test(h))) return null;
+    const { parse } = require("tldts-experimental");
+    const r = blocker.getCosmeticsFilters({ domain: parse(url).domain || "", hostname: h, url, getBaseRules: false, getInjectionRules: true, getExtendedRules: false, getRulesFromHostname: true, getRulesFromDOM: false });
+    return r.active === false ? null : { css: r.styles, js: r.scripts.map((x) => x.replace(".map((a) => decodeURIComponent(a))", ".map((a) => { try { return decodeURIComponent(a); } catch { return a; } })")) }; // 값에 % 가 든 규칙이 통째로 빠지지 않게
+  } catch (e) { console.error("[ubo]", e?.message || e); return null; }
+}
+const ytPaused = () => Number(settings.ytPause) > Date.now();
+function ytBlocked(wc) { // 유튜브가 광고 차단 안내로 재생을 막으면, 하루 동안 유튜브에서만 차단을 멈추고 다시 연다
+  if (ytPaused() || !settings.ytAdskip || !YTH.test(hnOf(wc.getURL()))) return;
+  settings.ytPause = Date.now() + 24 * 3600e3; saveSettings(); void uboUpdate(true); wc.reload();
 }
 
 // ── AI ──────────────────────────────────────────────────────
@@ -1076,6 +1116,7 @@ function ipc() {
     applyTheme();
     if (sidebarOpen && sbTab === "ai") ensureAI(settings.aiSite);
     layout(); push();
+    if ("ytAdskip" in rest) { settings.ytPause = 0; saveSettings(); }
     if (blocker && settings.adblock === false) { blocker = null; }
     else if (!blocker && settings.adblock) void setupAdblock();
     return publicSettings();
@@ -1085,6 +1126,8 @@ function ipc() {
   on("ai:abort", (id) => { aborters.get(id)?.abort(); });
   on("yt:seek", (sec) => active()?.view?.webContents.executeJavaScript(`(()=>{const v=document.querySelector('video');if(v){v.currentTime=${Number(sec) || 0};v.play&&v.play()}})()`));
   on("yt:is", () => /(^|\.)youtube\.com$/.test(new URL(active()?.url || "about:blank").hostname));
+  ipcMain.on("ubo", (e, url) => { e.returnValue = uboPage(String(url || "")); });
+  ipcMain.on("yt:blocked", (e) => ytBlocked(e.sender));
   ipcMain.on("flags", (e) => { e.returnValue = { ytAdskip: settings.ytAdskip, chzzkMax: settings.chzzkMax, music: tabs.some((t) => t.music && t.view && t.view.webContents === e.sender), shellBase: require("url").pathToFileURL(path.join(__dirname, "shell")).href + "/", extId, edition: EDITION, animMusic: settings.animMusic !== false }; });
 }
 

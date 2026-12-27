@@ -4,7 +4,7 @@ const { webFrame, ipcRenderer } = require("electron");
 const host = location.hostname;
 const isYT = /(^|\.)youtube\.com$/.test(host) || /(^|\.)youtube-nocookie\.com$/.test(host);
 const isChzzk = /(^|\.)chzzk\.naver\.com$/.test(host);
-let flags = { ytAdskip: true, chzzkMax: true };
+let flags = { chzzkMax: true };
 try { flags = ipcRenderer.sendSync("flags") || flags; } catch {}
 const SHELL = flags.shellBase || "\u0000", EXT = flags.extId ? "chrome-extension://" + flags.extId + "/" : "\u0000";
 const isShell = (f) => location.href.split(/[?#]/)[0] === SHELL + f;
@@ -76,53 +76,6 @@ function isleI18n(lang, D) {
 // ── 언어 끝 ──
 let TR = null;
 if (["settings", "stellive", "music", "mini", "newtab"].some((f) => isShell(f + ".html")) || isExtPage("newtab.html")) try { const L = ipcRenderer.sendSync("i18n"); if (L && L.data) (TR = isleI18n(L.lang, L.data)).watch(document, "#sRow .t,.oc .ti,.it b.t,div.ti,.ut"); } catch (e) { console.error("[i18n]", e.message); }
-
-// ── 유튜브 (페이지 자바스크립트와 같은 세계에서 실행) ──────────
-function ytMain() {
-  if (window.__isleYT) return; window.__isleYT = 1;
-  const KEYS = ["adPlacements", "playerAds", "adSlots", "adBreakHeartbeatParams"];
-  const strip = (o, d = 0) => {
-    if (!o || typeof o !== "object" || d > 4) return o;
-    for (const k of KEYS) if (k in o) { try { delete o[k]; } catch {} }
-    if (o.playerResponse) strip(o.playerResponse, d + 1);
-    if (o.response) strip(o.response, d + 1);
-    if (Array.isArray(o)) o.forEach((x) => strip(x, d + 1));
-    return o;
-  };
-  const pj = JSON.parse;
-  JSON.parse = function (t, r) { const v = pj.call(this, t, r); try { strip(v); } catch {} return v; };
-  const rj = Response.prototype.json;
-  Response.prototype.json = async function () { const v = await rj.call(this); try { if (this.url && this.url.indexOf("/youtubei/v1/") >= 0) strip(v); } catch {} return v; };
-  let ipr;
-  try { Object.defineProperty(window, "ytInitialPlayerResponse", { configurable: true, get() { return ipr; }, set(v) { ipr = strip(v); } }); } catch {}
-
-  let mutedByUs = false, prevRate = 1;
-  const SKIP = ".ytp-skip-ad-button,.ytp-ad-skip-button,.ytp-ad-skip-button-modern,.ytp-ad-skip-button-container button,.ytp-ad-overlay-close-button";
-  const tick = () => {
-    const p = document.querySelector(".html5-video-player");
-    const v = document.querySelector("video.html5-main-video") || document.querySelector("#movie_player video");
-    const ad = p && p.classList.contains("ad-showing");
-    if (ad && v) {
-      if (!mutedByUs) { mutedByUs = true; prevRate = v.playbackRate > 2 ? 1 : v.playbackRate; v.dataset.isleWasMuted = v.muted ? "1" : "0"; }
-      v.muted = true; v.playbackRate = 16;
-      if (isFinite(v.duration) && v.duration > 0 && v.currentTime < v.duration - 0.1) { try { v.currentTime = v.duration; } catch {} }
-    } else if (mutedByUs && v) {
-      mutedByUs = false; v.playbackRate = prevRate; if (v.dataset.isleWasMuted !== "1") v.muted = false;
-    }
-    document.querySelectorAll(SKIP).forEach((b) => { try { b.click(); } catch {} });
-    // 광고 차단 경고창 제거 + 영상 이어 재생
-    const warn = document.querySelector("ytd-enforcement-message-view-model, tp-yt-paper-dialog ytd-enforcement-message-view-model");
-    if (warn) {
-      const dlg = warn.closest("tp-yt-paper-dialog") || warn;
-      dlg.remove(); document.querySelectorAll("tp-yt-iron-overlay-backdrop").forEach((e) => e.remove());
-      if (v && v.paused && !v.ended) v.play().catch(() => {});
-    }
-  };
-  setInterval(tick, 250);
-  const css = document.createElement("style");
-  css.textContent = "#masthead-ad,#player-ads,ytd-ad-slot-renderer,ytd-in-feed-ad-layout-renderer,ytd-banner-promo-renderer,ytd-statement-banner-renderer,ytd-companion-slot-renderer,ytd-display-ad-renderer,ytd-promoted-sparkles-web-renderer,ytd-promoted-video-renderer,ytd-primetime-promo-renderer,.ytp-ad-overlay-container,.ytp-ad-module,.ytp-ad-image-overlay,ytd-merch-shelf-renderer,#shorts-inner-container ytd-ad-slot-renderer{display:none!important}";
-  (document.head || document.documentElement).append(css);
-}
 
 // ── 치지직: 가장 높은 화질(1080p 등)로 고정 ───────────────────
 function chzzkMain() {
@@ -254,9 +207,21 @@ function ytKeep(music) {
   }, 1000);
 }
 if (isYT) webFrame.executeJavaScript(`(${ytKeep.toString()})(${!!flags.music})`).catch(() => {});
-if (isYT && flags.ytAdskip) {
-  webFrame.executeJavaScript(`(${ytMain.toString()})()`).catch(() => {});
-}
+// uBlock Origin 규칙: 이 사이트에 맞는 숨김 규칙과 처리 스크립트를 페이지보다 먼저 넣는다
+if (/^https?:$/.test(location.protocol)) try {
+  const U = ipcRenderer.sendSync("ubo", location.href);
+  if (U) {
+    // 스크립트마다 따로 감싸, 하나가 실패해도 나머지는 돌고 페이지에 이름을 남기지 않게 한다
+    if (U.js.length) webFrame.executeJavaScript(U.js.map((x) => `(()=>{try{${x}\n}catch{}})();`).join("\n") + "0").catch(() => {});
+    if (U.css) webFrame.insertCSS(U.css, { cssOrigin: "user" });
+    if (isYT) { // 유튜브가 '광고 차단' 안내로 재생을 막았는지 본다
+      const t = setInterval(() => {
+        const e = document.querySelector("ytd-enforcement-message-view-model, #player-error-message-container a[href*='answer/3037019']");
+        if (e && e.getClientRects().length) { clearInterval(t); ipcRenderer.send("yt:blocked"); }
+      }, 1500);
+    }
+  }
+} catch (e) { console.error("[ubo]", e.message); }
 if (isChzzk && flags.chzzkMax) {
   webFrame.executeJavaScript(`(${chzzkEarly.toString()})()`).catch(() => {});
   // crackle (MPL-2.0, FilteringDev) — 치지직 광고 응답을 광고 없는 응답으로 바꿔 준다

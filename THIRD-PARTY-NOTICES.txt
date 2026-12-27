@@ -34,3 +34,9 @@
 3. 설치할 때 받는 구성 요소
    Electron (MIT) · Chromium (BSD 등) · @ghostery/adblocker-electron (MPL 2.0) · electron-updater (MIT)
    각 구성 요소의 라이선스를 따릅니다.
+
+4. 광고 차단 규칙 (앱에 들어 있지 않으며, 실행할 때 사용자의 컴퓨터가 원래 배포 주소에서 직접 받습니다)
+   uBlock Origin 필터 목록 · 처리 스크립트 (GPL-3.0) — https://github.com/uBlockOrigin/uAssets · https://github.com/gorhill/uBlock
+   EasyList · EasyPrivacy (GPL-3.0 또는 CC BY-SA 3.0) — https://easylist.to
+   Peter Lowe's Ad and tracking server list — https://pgl.yoyo.org/adservers
+   섬 브라우저는 uBlock Origin · EasyList 와 관계가 없는 별개의 프로그램입니다.

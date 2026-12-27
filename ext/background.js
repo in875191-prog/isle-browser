@@ -912,7 +912,7 @@ chrome.runtime.onMessage.addListener((m, _s, reply) => {
 async function syncYtNoAds() {
   await chrome.scripting.unregisterContentScripts({ ids: ["isle-yt-noads"] }).catch(() => {
   });
-  if (!live.ytNoAds) return;
+  return; // 섬 브라우저에서는 앱 설정(유튜브 광고 제거)만 따른다
   const reg = () => chrome.scripting.registerContentScripts([{ id: "isle-yt-noads", js: ["yt-noads.js"], matches: ["https://www.youtube.com/*"], allFrames: true, runAt: "document_start", world: "MAIN" }]);
   // 확장 폴더를 막 바꾼 직후에는 파일을 잠깐 못 읽을 때가 있어서 한 번 더
   await reg().catch(() => new Promise((r) => setTimeout(r, 2e3)).then(() => chrome.scripting.unregisterContentScripts({ ids: ["isle-yt-noads"] }).catch(() => {

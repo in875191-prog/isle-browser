@@ -254,6 +254,7 @@
       document.querySelector("ytd-popup-container yt-confirm-dialog-renderer #confirm-button button, ytd-popup-container yt-confirm-dialog-renderer #confirm-button")?.click();
     }
     async function noAds() {
+      return; // 섬 브라우저에서는 앱 설정(유튜브 광고 제거)만 따른다
       let on = true;
       try {
         const { settings } = await chrome.storage.local.get("settings");
