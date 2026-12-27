@@ -1,5 +1,31 @@
 [
   {
+    "version": "1.6.3",
+    "date": "2026-12-27",
+    "title": "유튜브 렉 수정",
+    "body": [
+      "1.6.0부터 유튜브가 느려지던 문제를 고쳤습니다.",
+      "",
+      "- 광고 처리 스크립트가 여러 겹으로 되풀이되어 유튜브 화면이 버벅이던 것이 원인입니다"
+    ],
+    "en": {
+      "title": "YouTube slowdown fixed",
+      "body": [
+        "Fixed YouTube being slow since 1.6.0.",
+        "",
+        "- The ad handling scripts were running through each other several times over, which made the page stutter"
+      ]
+    },
+    "ja": {
+      "title": "YouTube の動作の遅さを修正",
+      "body": [
+        "1.6.0 から YouTube が遅くなっていた問題を直しました。",
+        "",
+        "- 広告を処理するスクリプトが何重にも繰り返し動き、画面がカクついていました"
+      ]
+    }
+  },
+  {
     "version": "1.6.2",
     "date": "2026-12-27",
     "title": "유튜브 규칙을 최신으로",
