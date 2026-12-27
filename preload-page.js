@@ -217,7 +217,9 @@ if (/^https?:$/.test(location.protocol)) try {
     if (isYT) { // 유튜브가 '광고 차단' 안내로 재생을 막았는지 본다
       const t = setInterval(() => {
         const e = document.querySelector("ytd-enforcement-message-view-model, #player-error-message-container a[href*='answer/3037019']");
-        if (e && e.getClientRects().length) { clearInterval(t); ipcRenderer.send("yt:blocked"); }
+        // 화면이 비어 있는 채로 12초가 지나면(처리 스크립트가 유튜브와 안 맞을 때) 차단을 쉬고 다시 연다
+        const app = document.querySelector("ytd-app"), empty = host === "www.youtube.com" && app && navigator.onLine && document.readyState === "complete" && performance.now() > 12000 && !document.querySelector("ytd-page-manager > *");
+        if (e && e.getClientRects().length || empty) { clearInterval(t); ipcRenderer.send("yt:blocked"); }
       }, 1500);
     }
   }

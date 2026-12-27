@@ -648,8 +648,6 @@ function ytFree(d) {
   try { for (let f = d.frame; f; f = f.parent) if (YTH.test(hnOf(f.url))) return true; } catch {}
   try { return YTH.test(hnOf(d.webContents && d.webContents.getURL && d.webContents.getURL())); } catch { return false; }
 }
-// 규칙은 '어느 페이지가 보낸 요청인지'로 갈린다. 리퍼러가 비어 있으면 요청한 화면의 주소로 채운다
-function srcOf(d) { if (d.referrer) return d; let u = ""; try { u = d.frame?.url || ""; } catch {} return /^https?:/.test(u) ? { ...d, referrer: u } : d; }
 const CHZ = /(^|\.)chzzk\.naver\.com$/i;
 function fromChzzk(d) { // 치지직 페이지가 보낸 요청(광고 감지용 요청 포함)은 막지 않는다 — 막히면 '광고 차단' 안내·저화질이 된다
   try { if (CHZ.test(hnOf(d.url))) return true; if (CHZ.test(hnOf(d.referrer))) return true; return CHZ.test(hnOf(d.webContents && d.webContents.getURL && d.webContents.getURL())); } catch { return false; }
@@ -669,7 +667,7 @@ function installNet(ses = session.defaultSession) {
     if (settings.chzzkMax !== false && /chunklist[^/]*\.m3u8/.test(d.url) && fromChzzk(d)) return void chzPick(d.url).then((u) => cb(u ? { redirectURL: u } : {}), () => cb({}));
     // 치지직은 광고 요청이 막히면 '광고 차단' 안내를 띄운다 — 요청은 통과시키고 광고 응답만 crackle 이 광고 없는 응답으로 바꾼다
     if (settings.chzzkMax !== false && fromChzzk(d)) return cb({});
-    return blocker && settings.adblock !== false && !adAllowed(d) && !ytFree(d) ? blocker.onBeforeRequest(srcOf(d), cb) : cb({});
+    return blocker && settings.adblock !== false && !adAllowed(d) && !ytFree(d) ? blocker.onBeforeRequest(d, cb) : cb({});
   });
   // Electron 은 이 자리에 함수를 하나만 둔다(두 번째를 걸면 첫 번째가 사라짐) → 치지직 · 유튜브 퍼가기를 한 함수에서 처리
   wr.onBeforeSendHeaders({ urls: ["https://accounts.google.com/*", "https://accounts.youtube.com/*", "*://chzzk.naver.com/*", "*://*.chzzk.naver.com/*", "*://*.pstatic.net/*", "*://*.navercdn.com/*", "*://www.youtube.com/embed/*", "*://youtube.com/embed/*", "*://www.youtube-nocookie.com/embed/*"] }, (d, cb) => {
@@ -774,7 +772,7 @@ async function registerDefaultBrowser() {
 
 // ── 광고 차단 (규칙: uBlock Origin · EasyList, 받기와 갱신은 lib/ubo.js) ──────
 let uboTimer = null, uboBusy = false;
-const uboFile = () => path.join(app.getPath("userData"), "adblock-ubo.bin");
+const uboFile = () => path.join(app.getPath("userData"), "adblock-rules2.bin");
 function uboUse() {
   const { ElectronBlocker } = require("@ghostery/adblocker-electron");
   const b = require("./lib/ubo.js").load(uboFile(), ElectronBlocker);
@@ -790,23 +788,23 @@ async function uboUpdate(force) { // 12시간마다 새 규칙을 받는다. 유
 async function setupAdblock() {
   if (!settings.adblock) return;
   try { uboUse(); } catch (e) { if (e?.code !== "ENOENT") { console.error("[adblock]", e?.message || e); try { fs.unlinkSync(uboFile()); } catch {} } }
-  fs.unlink(path.join(app.getPath("userData"), "adblock-engine.bin"), () => {}); // 갱신되지 않던 예전 목록
+  for (const f of ["adblock-engine.bin", "adblock-ubo.bin"]) fs.unlink(path.join(app.getPath("userData"), f), () => {}); // 갱신되지 않던 목록 · 1.6.0 의 잘못된 목록
   if (!uboTimer) uboTimer = setInterval(() => void uboUpdate(), 3600e3);
   await uboUpdate();
 }
 // 페이지에 넣을 숨김 규칙과 처리 스크립트. 페이지가 시작되기 전에 넣어야 해서 바로 돌려준다
 function uboPage(url) {
   try {
-    if (!blocker || settings.adblock === false || !/^https?:/.test(url) || isLogin(url)) return null;
+    if (!blocker || settings.adblock === false || !YTH.test(hnOf(url))) return null; // 유튜브에만 넣는다. 다른 사이트는 요청 차단만
     const h = hnOf(url), d = { url, referrer: "", resourceType: "mainFrame" };
-    if (adAllowed(d) || ytFree(d) || (settings.chzzkMax !== false && CHZ.test(h))) return null;
+    if (adAllowed(d) || ytFree(d)) return null;
     const { parse } = require("tldts-experimental");
     const r = blocker.getCosmeticsFilters({ domain: parse(url).domain || "", hostname: h, url, getBaseRules: false, getInjectionRules: true, getExtendedRules: false, getRulesFromHostname: true, getRulesFromDOM: false });
     return r.active === false ? null : { css: r.styles, js: r.scripts.map((x) => x.replace(".map((a) => decodeURIComponent(a))", ".map((a) => { try { return decodeURIComponent(a); } catch { return a; } })")) }; // 값에 % 가 든 규칙이 통째로 빠지지 않게
   } catch (e) { console.error("[ubo]", e?.message || e); return null; }
 }
 const ytPaused = () => Number(settings.ytPause) > Date.now();
-function ytBlocked(wc) { // 유튜브가 광고 차단 안내로 재생을 막으면, 하루 동안 유튜브에서만 차단을 멈추고 다시 연다
+function ytBlocked(wc) { // 유튜브가 광고 차단 안내로 재생을 막거나 화면이 비어 있으면, 하루 동안 유튜브에서만 차단을 멈추고 다시 연다
   if (ytPaused() || !settings.ytAdskip || !YTH.test(hnOf(wc.getURL()))) return;
   settings.ytPause = Date.now() + 24 * 3600e3; saveSettings(); void uboUpdate(true); wc.reload();
 }
