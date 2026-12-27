@@ -66,7 +66,7 @@ function isleI18n(lang, D) {
   return { tr, watch };
 }
 // ── 언어 끝 ──
-try { const L = ipcRenderer.sendSync("i18n"); if (L && L.data) isleI18n(L.lang, L.data).watch(document, ".ttl,#addr,.sg-t"); } catch (e) { console.error("[i18n]", e.message); }
+try { const L = ipcRenderer.sendSync("i18n"); if (L && L.data) isleI18n(L.lang, L.data).watch(document, ".ttl,#addr,.sugg .st,#sugg .st"); } catch (e) { console.error("[i18n]", e.message); }
 contextBridge.exposeInMainWorld("isle", {
   on: listen, dlToggle: inv("dl:toggle"), dlAct: inv("dl:act"),
   newTab: inv("tab:new"), closeTab: inv("tab:close"), moveTab: inv("tab:move"), selectTab: inv("tab:select"),
@@ -77,7 +77,7 @@ contextBridge.exposeInMainWorld("isle", {
   aiAsk: inv("ai:ask"), aiAbort: inv("ai:abort"),
   find: inv("find"), findStop: inv("find:stop"),
   seek: inv("yt:seek"), isYouTube: inv("yt:is"),
-  sbWidth: inv("sb:width"), layoutSet: inv("layout:set"), layoutSide: inv("layout:side"), barOpen: inv("bar:open"), suggest: inv("suggest"),
+  sbWidth: inv("sb:width"), layoutSet: inv("layout:set"), layoutSide: inv("layout:side"), barOpen: inv("bar:open"), lineRect: inv("line:rect"), suggest: inv("suggest"),
   profList: inv("prof:list"), profSwitch: inv("prof:switch"), profAdd: inv("prof:add"), profEdit: inv("prof:edit"), profRemove: inv("prof:remove"), profAvatar: inv("prof:avatar"),
   welcomeDone: inv("welcome:done"), welcomeSkip: inv("welcome:skip"), welcomeGet: inv("welcome:get"), welcomeLang: inv("welcome:lang"),
 });

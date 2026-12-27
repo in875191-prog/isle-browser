@@ -1245,7 +1245,17 @@
 "이 이미지는 복사하지 못했어요.": "This image couldn't be copied.",
 "사이트가 막아 둔 이미지일 수 있어요. 이미지 저장을 써 보세요.": "The site may be blocking it. Try saving the image instead.",
 "보고 있던 탭만 먼저 불러오기": "Load only the tab you were on",
-"나머지 탭은 누를 때 불러와서 빨리 켜지고 메모리를 덜 써요": "Other tabs load when you click them, so the browser starts faster and uses less memory"
+"나머지 탭은 누를 때 불러와서 빨리 켜지고 메모리를 덜 써요": "Other tabs load when you click them, so the browser starts faster and uses less memory",
+"깔끔": "Tidy",
+"주소 · 앱 · 탭만 단정하게": "Just address, apps and tabs",
+"앱 · 탭 나눔": "Apps and tabs",
+"앱은 왼쪽 끝, 탭은 그 옆": "Apps on the edge, tabs beside them",
+"한 줄": "Single row",
+"맨 윗줄 하나에 모두": "Everything in the top row",
+"아래 독": "Bottom dock",
+"아래 가운데에 모아서": "Gathered at the bottom center",
+"옆에 두는 막대를 왼쪽 · 오른쪽 중 어디에 둘지": "Which side the sidebar goes on",
+"옆에 두는 막대에서 쓰여요": "Used by the sidebar layouts"
 },
 "p": [
 [

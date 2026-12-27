@@ -27,11 +27,14 @@ if (ENV.ISLE_T14 || ENV.ISLE_T15 || ENV.ISLE_T16 || ENV.ISLE_MU || ENV.ISLE_SHOT
 app.commandLine.appendSwitch("autoplay-policy", "no-user-gesture-required");
 // 백그라운드 탭 절전은 탭마다 따로 정한다 (throttleTabs)
 
-const HEAD_H = 46, TOP_H = 40, LEFT_W = 288, LEFT_GAP = 10, GAP = 8, SLIM_W = 64, BAR_H = 46;
+const HEAD_H = 46, TOP_H = 40, LEFT_W = 288, LEFT_GAP = 10, GAP = 8, SLIM_W = 64, BAR_H = 46, DOCK_H = 64;
 // 화면 구성: vertical(세로 탭 막대) · slim(아이콘 막대) · top(가로 탭) · zen(집중 — 화면 꽉 차게, 막대는 가장자리에 대면)
-const MODES = ["vertical", "slim", "top", "zen"];
+const MODES = ["vertical", "tidy", "duo", "slim", "top", "line", "dock", "zen"];
+const isSide = (M) => M === "vertical" || M === "tidy" || M === "duo"; // 옆에 펼쳐 두는 막대
+const isBar = (M) => M === "top" || M === "line" || M === "dock";      // 탭과 주소창이 한 줄로 있는 구성 (bar.html)
+const leftW = () => { const M = mode(); return M === "tidy" ? 256 : M === "duo" ? 304 : LEFT_W; };
 const mode = () => (MODES.includes(settings.layoutMode) ? settings.layoutMode : "vertical");
-const leftShown = () => { const M = mode(); return M === "slim" ? true : M === "vertical" ? leftEff || leftHover : leftHover; };
+const leftShown = () => { const M = mode(); return M === "slim" ? true : isSide(M) ? leftEff || leftHover : leftHover; };
 const sbW = () => Math.max(320, Math.min(760, Number(settings.sbW) || 400)); // 오른쪽 패널(AI · 섬) 너비 — 끌어서 조절
 const onRight = () => settings.layout === "right"; // 화면 구성: 막대를 오른쪽에
 process.on("uncaughtException", (e) => { console.error("[uncaught]", e && e.stack || e); }); // 닫힌 화면을 건드리는 오류로 오류창이 뜨지 않게
@@ -76,13 +79,13 @@ const DEFAULTS = {
 };
 let settings = { ...DEFAULTS };
 let shortcuts = [], aiViews = {};
-let sbTab = "ai", split = null, splitGeo = null, sbGeo = null, panelView = null, barView = null, barWC = null, barOpen = false;
+let sbTab = "ai", split = null, splitGeo = null, sbGeo = null, panelView = null, barView = null, barWC = null, barOpen = false, lineRect = null;
 let dlView = null, dlWC = null, dlOpen = false, dlList = [], dlSeq = 0, dlTimer = null, dlHover = false, dlH = 300;
 let win = null, shellWC = null, leftView = null, leftWC = null, leftHover = false, leftTimer = null;
 let tabs = [];            // { id, view, url, title, favicon, loading, sleeping, lastActive }
 let activeId = 0, nextId = 1, sidebarOpen = false, leftOpen = false, fullscreenTab = false, leftEff = false;
 // 창이 좁으면 왼쪽 막대를 고정하지 않고 겹쳐서 띄운다 (웹 화면이 너무 좁아지지 않게)
-const leftFits = () => { if (!win || win.isDestroyed()) return true; const [w] = win.getContentSize(); return w - LEFT_W - (sidebarOpen ? sbW() + GAP : GAP) >= 620; };
+const leftFits = () => { if (!win || win.isDestroyed()) return true; const [w] = win.getContentSize(); return w - leftW() - (sidebarOpen ? sbW() + GAP : GAP) >= 620; };
 let extId = null, blocker = null, blocked = 0;
 const aborters = new Map();
 
@@ -142,23 +145,24 @@ function snapshot() {
   };
 }
 let pushT = null;
-function push() { if (pushT) return; pushT = setTimeout(() => { pushT = null; const sn = snapshot(); for (const w of [shellWC, leftShown() ? leftWC : null, mode() === "top" ? barWC : null]) if (w && !w.isDestroyed()) w.send("state", sn); }, 40); }
+function push() { if (pushT) return; pushT = setTimeout(() => { pushT = null; const sn = snapshot(); for (const w of [shellWC, leftShown() ? leftWC : null, isBar(mode()) ? barWC : null]) if (w && !w.isDestroyed()) w.send("state", sn); }, 40); }
 
 function layout() { try { layoutInner(); } catch (e) { console.error("[layout]", e && e.message); } }
 function layoutInner() {
   if (!win || win.isDestroyed()) return;
   const [w, h] = win.getContentSize();
   const M = mode();
-  const prevEff = leftEff; leftEff = M === "vertical" && leftOpen && leftFits(); if (prevEff !== leftEff) push();
-  const SW = sbW(), R = onRight() && (M === "vertical" || M === "slim");
+  const prevEff = leftEff; leftEff = isSide(M) && leftOpen && leftFits(); if (prevEff !== leftEff) push();
+  const SW = sbW(), R = onRight() && (isSide(M) || M === "slim");
   const zen = M === "zen", G = zen ? 0 : GAP;
+  const YB = M === "dock" && !fullscreenTab ? DOCK_H : GAP; // 아래에 비워 두는 높이
   const Y0 = TOP_H + (M === "top" ? BAR_H : 0);           // 웹 화면이 시작하는 높이
   // 막대 쪽(lw)과 패널 쪽(rw) 너비 — 오른쪽 구성이면 자리를 바꾼다
-  const lw = M === "vertical" ? (leftEff ? LEFT_W : LEFT_GAP) : M === "slim" ? SLIM_W : G;
+  const lw = isSide(M) ? (leftEff ? leftW() : LEFT_GAP) : M === "slim" ? SLIM_W : G;
   const rw = sidebarOpen ? SW + GAP * 2 : G;               // 패널과 화면 사이 틈 = 너비 조절 손잡이
   const x0 = R ? rw : lw, r = R ? lw : rw;
-  const sbX = R ? GAP : w - SW - GAP; sbGeo = sidebarOpen && !fullscreenTab ? { x: R ? GAP + SW : w - SW - GAP - GAP, y: Y0, w: GAP, h: Math.max(0, h - Y0 - GAP), right: R, sw: SW, sx: sbX } : null;
-  const areaW = Math.max(0, w - x0 - r), areaH = Math.max(0, h - Y0 - G), RAD = zen ? 0 : 12;
+  const sbX = R ? GAP : w - SW - GAP; sbGeo = sidebarOpen && !fullscreenTab ? { x: R ? GAP + SW : w - SW - GAP - GAP, y: Y0, w: GAP, h: Math.max(0, h - Y0 - YB), right: R, sw: SW, sx: sbX } : null;
+  const areaW = Math.max(0, w - x0 - r), areaH = Math.max(0, h - Y0 - (M === "dock" ? YB : G)), RAD = zen ? 0 : 12;
   const paneA = split && tabs.find((t) => t.id === split.a), paneB = split && tabs.find((t) => t.id === split.b);
   splitGeo = null;
   if (fullscreenTab) { const t = active(); if (t?.view) t.view.setBounds({ x: 0, y: 0, width: w, height: h }); }
@@ -181,21 +185,23 @@ function layoutInner() {
   if (panelView) {
     const show = sidebarOpen && sbTab === "isle" && !fullscreenTab;
     panelView.setVisible(show);
-    if (show) { panelView.setBounds({ x: sbX, y: Y0, width: SW, height: Math.max(0, h - Y0 - GAP) }); win.contentView.addChildView(panelView); }
+    if (show) { panelView.setBounds({ x: sbX, y: Y0, width: SW, height: Math.max(0, h - Y0 - YB) }); win.contentView.addChildView(panelView); }
   }
   for (const [k, v] of Object.entries(aiViews)) {
     const show = sidebarOpen && sbTab === "ai" && settings.aiSite === k && !fullscreenTab;
     v.setVisible(show);
-    if (show) { v.setBounds({ x: sbX + 1, y: Y0 + HEAD_H, width: SW - 2, height: Math.max(0, h - Y0 - HEAD_H - GAP - 1) }); win.contentView.addChildView(v); }
+    if (show) { v.setBounds({ x: sbX + 1, y: Y0 + HEAD_H, width: SW - 2, height: Math.max(0, h - Y0 - HEAD_H - YB - 1) }); win.contentView.addChildView(v); }
   }
   if (barView) { // 가로 탭: 탭 줄 + 주소창 (추천이 열리면 아래로 늘어난다)
-    const show = M === "top" && !fullscreenTab;
+    const show = isBar(M) && !fullscreenTab && (M !== "line" || !!lineRect);
     barView.setVisible(show);
-    if (show) { barView.setBounds({ x: 0, y: TOP_H, width: w, height: barOpen ? Math.max(BAR_H, h - TOP_H) : BAR_H }); win.contentView.addChildView(barView); }
+    if (show) { barView.setBounds(M === "line" ? { x: lineRect.x, y: 0, width: Math.max(0, Math.min(lineRect.w, w - lineRect.x)), height: barOpen ? h : TOP_H }
+      : M === "dock" ? (barOpen ? { x: 0, y: TOP_H, width: w, height: Math.max(DOCK_H, h - TOP_H) } : { x: 0, y: h - DOCK_H, width: w, height: DOCK_H })
+      : { x: 0, y: TOP_H, width: w, height: barOpen ? Math.max(BAR_H, h - TOP_H) : BAR_H }); win.contentView.addChildView(barView); }
   }
   if (leftView) {
     const wide = M !== "slim" || leftHover;
-    const lwv = wide ? LEFT_W : SLIM_W;
+    const lwv = wide ? leftW() : SLIM_W;
     leftView.setBounds({ x: R ? w - lwv : 0, y: TOP_H, width: lwv, height: Math.max(0, h - TOP_H) });
     leftView.setVisible(leftShown() && !fullscreenTab);
     win.contentView.addChildView(leftView); // 항상 맨 위
@@ -242,9 +248,9 @@ function setLeftHover(on) {
   else leftTimer = setTimeout(() => { if (leftHover) { leftHover = false; layout(); push(); } }, 280);
 }
 function focusUrl() {
-  if (mode() === "top" && barWC && !barWC.isDestroyed()) { barWC.focus(); barWC.send("focus-url"); return; }
+  if (isBar(mode()) && barWC && !barWC.isDestroyed()) { barWC.focus(); barWC.send("focus-url"); return; }
   if (!leftWC || leftWC.isDestroyed()) return;
-  clearTimeout(leftTimer); leftHover = true; layout();
+  clearTimeout(leftTimer); leftHover = true; layout(); push();
   leftWC.focus(); leftWC.send("focus-url");
 }
 
@@ -447,7 +453,7 @@ function setLayoutMode(m) {
   if (m === "left" || m === "right") { settings.layout = m; m = "vertical"; } else if (m === "auto") m = "zen";
   if (!MODES.includes(m)) return;
   settings.layoutMode = m; leftHover = false; barOpen = false;
-  if (m === "vertical") { leftOpen = true; settings.leftPinned = true; }
+  if (isSide(m)) { leftOpen = true; settings.leftPinned = true; }
   saveSettings(); layout(); push();
 }
 function openLeft(on) { leftOpen = on; settings.leftPinned = on; saveSettings(); layout(); push(); }
@@ -565,7 +571,7 @@ function onKey(input, e) {
   else if (c && !input.shift && k === "w") { stop(); closeTab(activeId); }
   else if (c && !input.shift && k === "l") { stop(); focusUrl(); }
   else if ((c && k === "r") || k === "f5") { stop(); if (input.shift) wc?.reloadIgnoringCache(); else wc?.reload(); }
-  else if (c && k === "b") { stop(); if (mode() !== "vertical" || !leftFits()) toggleLeftOverlay(); else openLeft(!leftOpen); }
+  else if (c && k === "b") { stop(); if (!isSide(mode()) || !leftFits()) toggleLeftOverlay(); else openLeft(!leftOpen); }
   else if (c && input.shift && k === "a") { stop(); openSidebar(!(sidebarOpen && sbTab === "ai"), "ai"); }
   else if (input.alt && k === "arrowleft") { stop(); wc?.navigationHistory.goBack(); }
   else if (input.alt && k === "arrowright") { stop(); wc?.navigationHistory.goForward(); }
@@ -901,6 +907,7 @@ function ipc() {
   on("layout:set", (m) => { setLayoutMode(m); return true; });
   on("layout:side", (s) => { settings.layout = s === "right" ? "right" : "left"; saveSettings(); layout(); push(); return true; });
   on("bar:open", (o) => { barOpen = !!o; layout(); return true; });
+  on("line:rect", (r) => { const n = r && r.w > 0 ? { x: Math.round(r.x), w: Math.round(r.w) } : null; if (JSON.stringify(n) !== JSON.stringify(lineRect)) { lineRect = n; if (mode() === "line") layout(); } return true; }); // 한 줄: 위쪽 단추 사이의 빈자리
   // 계정
   const PCOL = ["#7c5cf0", "#e0679b", "#2f9e8f", "#e08a3c", "#3c7be0", "#8a8f9c"];
   on("prof:list", () => ({ profiles: settings.profiles && settings.profiles.length ? settings.profiles : [DEF_PROFILE], current: curProfile().id }));
@@ -957,7 +964,7 @@ function ipc() {
   let findWC = null;
   on("find", (q, fwd, next) => { const wc = active()?.view?.webContents; if (!wc || !q) { if (findWC && !findWC.isDestroyed()) findWC.stopFindInPage("clearSelection"); return; } if (findWC !== wc) { findWC = wc; wc.removeAllListeners("found-in-page"); wc.on("found-in-page", (_e, r) => { if (shellWC && !shellWC.isDestroyed()) shellWC.send("find-res", { n: r.matches, i: r.activeMatchOrdinal }); }); } wc.findInPage(q, { forward: fwd !== false, findNext: !!next }); });
   on("find:stop", () => { if (findWC && !findWC.isDestroyed()) findWC.stopFindInPage("clearSelection"); findWC = null; const wc = active()?.view?.webContents; if (wc) wc.focus(); });
-  on("leftbar", (o) => { if (mode() !== "vertical" || !leftFits()) toggleLeftOverlay(); else openLeft(!!o); });
+  on("leftbar", (o) => { if (!isSide(mode()) || !leftFits()) toggleLeftOverlay(); else openLeft(!!o); });
   on("leftHover", (o) => setLeftHover(!!o));
   on("default:set", () => registerDefaultBrowser());
   on("icon:get", () => iconInfo());
@@ -1214,7 +1221,7 @@ async function start() {
 }
 
 async function selfTest() {
-  if (ENV.ISLE_QA) { try { await require(ENV.ISLE_QA)({ sleepTabs, createTab, closeTab, selectTab, openLeft, openSidebar, startSplit, exitSplit, openSettings, openMusicTab, layout, setZoom, dlShow, focusUrl, showAI, onKey, push, get tabs() { return tabs; }, get activeId() { return activeId; }, active, get win() { return win; }, get shellWC() { return shellWC; }, get leftWC() { return leftWC; }, get panelView() { return panelView; }, get split() { return split; }, get sidebarOpen() { return sidebarOpen; }, get leftOpen() { return leftOpen; }, settings, switchProfile, openWelcome, get welcomeWin() { return welcomeWin; }, setLayoutMode, get barView() { return barView; }, get leftView() { return leftView; } }); } catch (e) { console.log("QAERR", e && e.stack); } return; }
+  if (ENV.ISLE_QA) { try { await require(ENV.ISLE_QA)({ setLayoutMode, sleepTabs, createTab, closeTab, selectTab, openLeft, openSidebar, startSplit, exitSplit, openSettings, openWelcome, openMusicTab, layout, setZoom, dlShow, focusUrl, showAI, onKey, push, get tabs() { return tabs; }, get activeId() { return activeId; }, active, get win() { return win; }, get shellWC() { return shellWC; }, get leftWC() { return leftWC; }, get panelView() { return panelView; }, get split() { return split; }, get sidebarOpen() { return sidebarOpen; }, get leftOpen() { return leftOpen; }, settings, switchProfile, openWelcome, get welcomeWin() { return welcomeWin; }, setLayoutMode, get barView() { return barView; }, get leftView() { return leftView; } }); } catch (e) { console.log("QAERR", e && e.stack); } return; }
   if (ENV.ISLE_PROBE) { await new Promise((r) => setTimeout(r, 500)); const r = await active().view.webContents.executeJavaScript(ENV.ISLE_PROBE); fs.writeFileSync('/tmp/probe.json', JSON.stringify(r, null, 1)); app.quit(); return; }
   if (ENV.ISLE_T16) { createTab('https://www.youtube.com/watch?v=aaaaaaaaaaa&list=PL1', true); await new Promise((r) => setTimeout(r, 4000)); await startMusic(); await new Promise((r) => setTimeout(r, 4500)); const P = (js) => panelView.webContents.executeJavaScript(js); const S = () => P(`new Promise(r=>chrome.runtime.sendMessage({type:'ytState'}).then(x=>r(x&&[x.id,x.shuf,x.rep,x.music])))`); const A = (a) => P(`chrome.runtime.sendMessage({type:'yt',action:'${a}'})`); const out = [await S()]; await A('next'); await new Promise((r) => setTimeout(r, 2500)); out.push(await S()); await A('shuffle'); await A('repeat'); await new Promise((r) => setTimeout(r, 1500)); out.push(await S()); await A('repeat'); await new Promise((r) => setTimeout(r, 1500)); out.push(await S()); await A('prev'); await new Promise((r) => setTimeout(r, 2500)); out.push(await S()); fs.writeFileSync('/tmp/t16.json', JSON.stringify(out)); app.quit(); return; }
   if (ENV.ISLE_T15) { createTab('https://www.youtube.com/watch?v=dQw4w9WgXcQ', true); await new Promise((r) => setTimeout(r, 4000)); console.log('PRE', active()?.url); await startMusic(); console.log('POST', tabs.map((t) => t.id + ':' + !!t.music)); await new Promise((r) => setTimeout(r, 5000)); active().view.webContents.loadURL('http://localhost:9001/'); await new Promise((r) => setTimeout(r, 3000)); const out = { tabs: tabs.map((t) => [t.id, t.url, !!t.music]), snap: snapshot().tabs.length, music: snapshot().music }; out.state = await panelView.webContents.executeJavaScript(`new Promise(r=>{chrome.runtime.sendMessage({type:'ytState'}).then(r,e=>r('ERR '+e))})`); fs.writeFileSync('/tmp/t15.json', JSON.stringify(out, null, 1)); app.quit(); return; }

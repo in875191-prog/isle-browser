@@ -188,3 +188,8 @@ body.rside #edge::after { left: auto; right: 3px; }
 
 /* 설정 → 애니메이션: 화면 전환 효과 끄기 */
 html.noanim *, html.noanim *::before, html.noanim *::after { transition: none !important; animation-duration: 0s !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+
+/* 한 줄 · 아래 독 구성 */
+body.m-line #drag { justify-content: flex-end; }
+body.m-line #top .tg button[data-l]:hover::after { max-width: 0; margin-left: 0; opacity: 0; } /* 이름이 펼쳐지면 탭 자리가 흔들린다 */
+body.m-dock #sb { bottom: 64px; }

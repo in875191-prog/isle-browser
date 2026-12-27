@@ -33,9 +33,17 @@ function render() {
   const b = state.sb, sv = $("#sbDiv");
   sv.hidden = !b; if (b) { sv.style.left = b.x + "px"; sv.style.top = b.y + "px"; sv.style.width = b.w + "px"; sv.style.height = b.h + "px"; $("#sb").style.left = b.sx + "px"; $("#sb").style.width = b.sw + "px"; $("#sb").style.right = "auto"; }
   document.body.classList.toggle("rside", state.side === "right");
-  document.body.classList.toggle("pinned", state.mode === "vertical" ? !!state.leftOpen : state.mode !== "zen"); // 가장자리 손잡이는 펼치는 막대가 없을 때만
+  document.body.classList.toggle("pinned", ["vertical", "tidy", "duo"].includes(state.mode) ? !!state.leftOpen : state.mode !== "zen"); // 가장자리 손잡이는 펼치는 막대가 없을 때만
   document.body.classList.toggle("m-top", state.mode === "top"); document.body.classList.toggle("m-zen", state.mode === "zen");
+  document.body.classList.toggle("m-line", state.mode === "line"); document.body.classList.toggle("m-dock", state.mode === "dock"); lineFit();
 }
+/** 한 줄 구성: 왼쪽 단추와 오른쪽 단추 사이의 빈자리를 알려 준다. 끝에는 창을 옮길 자리를 조금 남긴다 */
+function lineFit() {
+  if (state.mode !== "line" || !api.lineRect) return;
+  const d = $("#drag").getBoundingClientRect(), f = $("#find").hidden ? 0 : $("#find").offsetWidth + 10;
+  api.lineRect({ x: d.left + 6, w: Math.max(0, d.width - 6 - 44 - f) });
+}
+new ResizeObserver(() => lineFit()).observe($("#drag")); new MutationObserver(() => lineFit()).observe($("#find"), { attributes: true, attributeFilter: ["hidden"] });
 api.on("state", (s) => { state = s; document.documentElement.classList.toggle("noanim", s.anim === false); render(); });
 $("#back").onclick = () => api.back(); $("#fwd").onclick = () => api.forward(); $("#reload").onclick = () => api.reload();
 $("#leftBtn").onclick = () => api.leftbar(!state.leftOpen);

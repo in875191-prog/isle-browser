@@ -34,3 +34,34 @@ html, body.barpage { background: transparent !important; margin: 0; height: 100%
 .bt.dropA::before { left: -3px; } .bt.dropB::after { right: -3px; }
 #bNew { flex: none; width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; color: var(--dim); background: transparent; border: 0; cursor: pointer; }
 #bNew:hover { background: var(--hover); color: var(--acc); }
+
+#bq { display: none; }
+/* ── 한 줄: 맨 윗줄의 단추 사이에 주소와 탭을 모두 둔다 ── */
+body.line #bar { height: 40px; padding: 0; gap: 6px; }
+body.line #baddr { width: clamp(150px, 26%, 300px); height: 32px; padding: 0 11px; }
+body.line #baddr:focus-within { width: clamp(220px, 46%, 520px); }
+body.line #strip { height: 40px; gap: 2px; }
+body.line .bt { height: 30px; flex: 0 1 180px; min-width: 40px; }
+body.line .bt:not(.on) { padding-right: 4px; }
+body.line .bt:not(:hover):not(.on) .x { display: none; }
+body.line #bNew { width: 30px; height: 30px; }
+body.line #sugg { min-width: 320px; top: 38px; }
+/* ── 아래 독: 가운데 떠 있는 막대 하나에 앱 · 주소 · 탭 ── */
+body.dock #bar { position: fixed; left: 50%; bottom: 7px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); height: 50px; padding: 0 7px; gap: 7px; border-radius: 17px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(20,22,40,.05), 0 6px 20px rgba(20,22,40,.1); }
+body.dock #bq { display: flex; gap: 3px; flex: none; padding-right: 7px; border-right: 1px solid var(--line); }
+body.dock #bq button { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; font-size: 12px; font-weight: 800; color: var(--acc); transition: transform .16s var(--ease), background-color .12s; }
+body.dock #bq button:hover { background: var(--hover); transform: translateY(-2px); }
+body.dock #bq img { width: 20px; height: 20px; border-radius: 5px; }
+body.dock #baddr { width: 220px; height: 36px; background: var(--raised); border-color: transparent; transition: width .18s var(--ease); flex: 0 0 auto; }
+body.dock #baddr:focus-within { width: 380px; background: var(--surface); border-color: var(--acc); }
+body.dock #strip { flex: 0 1 auto; gap: 3px; height: 50px; }
+body.dock .bt { flex: 0 0 auto; min-width: 36px; height: 36px; padding: 0 10px; border-radius: 11px; }
+body.dock .bt.on { flex: 0 1 200px; min-width: 110px; max-width: 200px; padding: 0 5px 0 11px; background: var(--acc-soft); box-shadow: none; }
+body.dock .bt:not(.on) .ttl, body.dock .bt:not(.on) .x, body.dock .bt:not(.on) .aud { display: none; }
+body.dock .bt img, body.dock .bt .fv { width: 18px; height: 18px; }
+body.dock #bNew { width: 36px; height: 36px; }
+body.dock #sugg { top: auto; bottom: 46px; box-shadow: 0 -10px 36px rgba(20,22,40,.18); }
+@media (max-width: 900px) { body.dock #bq { display: none; } body.dock #baddr { width: 170px; } body.dock #baddr:focus-within { width: 260px; } }
+/* 탭이 많아 좁아지면 글자를 자르지 않고 아이콘만 보여 준다 */
+body.line .bt { container-type: inline-size; } body.line .bt.on { min-width: 120px; }
+@container (max-width: 64px) { body.line .bt .ttl, body.line .bt .x { display: none; } body.line .bt img, body.line .bt .fv { margin: 0 auto; } }

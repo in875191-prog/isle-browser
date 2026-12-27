@@ -7,6 +7,11 @@ let state = { tabs: [], activeId: 0, leftOpen: false };
 function isSpecial(u) { return /^chrome-extension:.*newtab\.html|shell\/(newtab|music|stellive)\.html/.test(u || ""); }
 function isSettings(u) { return /shell\/settings\.html/.test(u || ""); }
 let listKey = "";
+const fullUrl = () => { const a = state.tabs && state.tabs.find((t) => t.id === state.activeId); return a && !isSpecial(a.url) ? (isSettings(a.url) ? "isle://settings" : a.url) : ""; };
+/** 깔끔 · 앱·탭 나눔에서는 사이트 이름만 보여 주고, 누르면 전체 주소가 나온다 */
+const shortUrl = () => { const u = fullUrl(); if (!["tidy", "duo"].includes(state.mode) || !/^https?:/.test(u)) return u; try { return new URL(u).host.replace(/^www\./, ""); } catch { return u; } };
+$("#addr").addEventListener("focus", () => { if ($("#addr").value && $("#addr").value === shortUrl()) { $("#addr").value = fullUrl(); setTimeout(() => $("#addr").select(), 0); } });
+$("#addr").addEventListener("blur", () => setTimeout(() => { if (document.activeElement !== $("#addr") && $("#addr").value === fullUrl()) $("#addr").value = shortUrl(); }, 120));
 function render() {
   const list = $("#tabList"), k = JSON.stringify([state.tabs, state.activeId]), same = k === listKey; listKey = k;
   if (!same) list.textContent = ""; // 달라진 것이 있을 때만 다시 그린다 (불러오는 중에 누른 것이 사라지지 않게)
@@ -38,10 +43,10 @@ function render() {
   const a = state.tabs.find((t) => t.id === state.activeId);
   if (lastAid !== state.activeId && document.activeElement === $("#addr")) $("#addr").blur();
   lastAid = state.activeId;
-  if (document.activeElement !== $("#addr")) $("#addr").value = a && !isSpecial(a.url) ? (isSettings(a.url) ? "isle://settings" : a.url) : "";
+  if (document.activeElement !== $("#addr")) $("#addr").value = shortUrl();
   $("#pin").classList.toggle("on", !!state.leftOpen);
 }
-api.on("state", (s) => { state = s; document.documentElement.classList.toggle("noanim", s.anim === false); render(); renderQuick(); profDraw(); document.body.classList.toggle("rside", s.side === "right"); document.body.classList.toggle("slim", s.mode === "slim" && !s.leftHover); });
+api.on("state", (s) => { state = s; document.documentElement.classList.toggle("noanim", s.anim === false); render(); renderQuick(); profDraw(); document.body.classList.toggle("rside", s.side === "right"); document.body.classList.toggle("slim", s.mode === "slim" && !s.leftHover); for (const m of ["tidy", "duo"]) document.body.classList.toggle(m, s.mode === m); document.body.classList.toggle("over", !s.leftOpen); });
 api.on("focus-url", () => { setTimeout(() => { const a = state.tabs && state.tabs.find((t) => t.id === state.activeId); $("#addr").value = a && !isSpecial(a.url) ? (isSettings(a.url) ? "isle://settings" : a.url) : ""; $("#addr").focus(); $("#addr").select(); }, 60); });
 // 마우스가 왼쪽 바 밖으로 나가면 닫는다 (주소·일정 입력 중이거나 고정돼 있으면 그대로)
 let inside = false;

@@ -48,11 +48,11 @@ function drawLogins() {
   $$(".login").forEach((b) => b.classList.toggle("on", ch.logins.has(b.dataset.k)));
 }
 function drawSum() {
-  const L = { vertical: "세로 탭", slim: "아이콘 막대", top: "가로 탭", zen: "집중" }, T = { system: "컴퓨터 설정", light: "밝게", dark: "어둡게" };
+  const L = { vertical: "세로 탭", tidy: "깔끔", duo: "앱 · 탭 나눔", slim: "아이콘 막대", top: "가로 탭", line: "한 줄", dock: "아래 독", zen: "집중" }, T = { system: "컴퓨터 설정", light: "밝게", dark: "어둡게" };
   const on = REC.filter((r) => recVal[r.k] ?? r.on(ch.uses)).map((r) => r.t);
   const lg = [...ch.logins].map((k) => (k === "google" ? "Google" : "네이버"));
   const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
-  $("#sum").innerHTML = `화면: <b>${L[ch.layout]}${ch.layout === "vertical" || ch.layout === "slim" ? (ch.side === "right" ? " (오른쪽)" : "") : ""}</b> · 테마: <b>${T[ch.theme]}</b><br>켜 둘 것: <b>${on.join(", ") || "없음"}</b><br>계정 이름: <b>${esc(($("#pname").value || "").trim() || "기본")}</b>${lg.length ? `<br>열어 줄 로그인: <b>${lg.join(", ")}</b>` : ""}`;
+  $("#sum").innerHTML = `화면: <b>${L[ch.layout]}${["vertical", "tidy", "duo", "slim"].includes(ch.layout) ? (ch.side === "right" ? " (오른쪽)" : "") : ""}</b> · 테마: <b>${T[ch.theme]}</b><br>켜 둘 것: <b>${on.join(", ") || "없음"}</b><br>계정 이름: <b>${esc(($("#pname").value || "").trim() || "기본")}</b>${lg.length ? `<br>열어 줄 로그인: <b>${lg.join(", ")}</b>` : ""}`;
 }
 async function finish() {
   const out = { layout: ch.layout, side: ch.side, theme: ch.theme, aiSite: ch.aiSite, name: ($("#pname").value || "").trim(), logins: [...ch.logins] };

@@ -160,3 +160,39 @@ body.slim #profDot { width: 22px; height: 22px; }
 .lhead .lname { flex: 0 1 auto; min-width: 0; max-width: 132px; }
 .lhead .lname b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lhead .lmark:hover, .lhead .lname:hover b { opacity: .85; }
+
+/* ── 깔끔: 카드 없이 한 판. 주소 → 앱 → 탭만 두고 계정과 단추는 맨 아래 한 줄로 ── */
+body.tidy #left { left: 10px; right: 10px; gap: 4px; }
+body.tidy .lcard { background: transparent; border: 0; box-shadow: none; border-radius: 0; }
+body.tidy .lc-foot, body.tidy .grp, body.tidy #moreBtn, body.tidy #apps { display: none !important; }
+body.tidy .lc-main { order: 1; padding: 2px 0 0; gap: 10px; }
+body.tidy .lc-head { order: 2; padding: 8px 2px 2px; border-top: 1px solid var(--line); }
+body.tidy .lmark { width: 28px; height: 28px; border-radius: 9px; box-shadow: none; }
+body.tidy .lname b { font-size: 13px; font-weight: 700; }
+body.tidy #profMenu { top: auto; bottom: 60px; left: 10px; right: 10px; }
+body.tidy #addrWrap { background: var(--surface); border-color: var(--line); height: 38px; }
+body.tidy #quick { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; padding: 0; }
+body.tidy #quick button.qk, body.tidy #quick button.qk:not(:has(.ql:not(:empty))) { width: 100%; height: 36px; border-radius: 11px; background: color-mix(in srgb, var(--surface) 70%, transparent); }
+body.tidy #quick button.qk:hover { background: var(--surface); transform: none; }
+body.tidy #tabList { gap: 1px; padding-top: 2px; }
+body.tidy .tab { height: 38px; border-radius: 11px; }
+body.tidy .tab.on { background: var(--surface); box-shadow: 0 1px 2px rgba(20,22,40,.06), 0 3px 10px rgba(20,22,40,.05); }
+
+/* ── 앱·탭 나눔: 왼쪽 끝은 앱과 단추, 그 옆은 주소 · 탭 · 달력 ── */
+body.duo #left { padding-left: 60px; }
+body.duo .lc-head { position: absolute; left: 0; top: 0; bottom: 0; width: 52px; padding: 9px 0; box-sizing: border-box; }
+body.duo .lhead { flex-direction: column; height: 100%; gap: 4px; }
+body.duo .lmark { margin: 0; }
+body.duo .lhead .lname { display: none; }
+body.duo .lhead .ibtn { width: 34px; height: 34px; border-radius: 11px; flex: none; }
+body.duo #quick { position: absolute; left: 0; top: 54px; width: 52px; bottom: 168px; flex-direction: column; flex-wrap: nowrap; align-items: center; gap: 6px; padding: 10px 0 0; overflow-y: auto; scrollbar-width: none; }
+body.duo #quick::before { content: ""; width: 22px; height: 1px; background: var(--line); flex: none; margin-bottom: 4px; }
+body.duo #quick::-webkit-scrollbar { display: none; }
+body.duo #quick button.qk { flex: none; background: transparent; }
+body.duo #quick button.qk:hover { background: var(--raised); transform: none; }
+body.duo .grp:first-of-type, body.duo #addrBox + .grp, body.duo #moreBtn, body.duo #apps, body.duo #sysc { display: none !important; }
+body.duo #profMenu { left: 60px; right: 12px; top: 12px; }
+@media (max-height: 520px) { body.duo #quick { bottom: 160px; } }
+body.duo #wxc { gap: 9px; } body.duo #wxc .wxL { min-width: 0; flex: 1; } body.duo #wxc #wxN { max-width: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } body.duo #wxc .wxR { flex: none; white-space: nowrap; }
+/* 접어 둔 막대가 웹 화면 위로 잠깐 펼쳐질 때는 바탕을 깐다 */
+body.tidy.over #left { left: 6px; right: 6px; padding: 8px; background: var(--bg); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 10px 34px rgba(20,22,40,.2); }
