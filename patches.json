@@ -1,5 +1,37 @@
 [
   {
+    "version": "1.6.1",
+    "date": "2026-12-27",
+    "title": "사이트가 안 열리던 문제 수정",
+    "body": [
+      "1.6.0에서 유튜브가 빈 화면으로 뜨고 Claude 등 여러 사이트가 연결되지 않던 문제를 고쳤습니다. 불편을 드려 죄송합니다.",
+      "",
+      "- 새로 바꾼 광고 차단 규칙 하나가 정상 요청까지 막은 것이 원인입니다",
+      "- 이제 새 규칙을 쓰기 전에 주요 사이트의 정상 요청이 막히지 않는지 먼저 검사합니다",
+      "- 유튜브 화면이 비어 있으면 차단을 하루 쉬고 저절로 다시 엽니다"
+    ],
+    "en": {
+      "title": "Fixed sites not opening",
+      "body": [
+        "Fixed a problem in 1.6.0 where YouTube showed a blank screen and sites such as Claude could not connect. We are sorry for the trouble.",
+        "",
+        "- One of the new ad blocking rules was also blocking normal requests",
+        "- New rules are now checked against normal requests on major sites before they are used",
+        "- If YouTube comes up blank, blocking pauses there for a day and the page reopens by itself"
+      ]
+    },
+    "ja": {
+      "title": "サイトが開かない問題を修正",
+      "body": [
+        "1.6.0 で YouTube が空白になり、Claude などのサイトに接続できない問題を直しました。ご不便をおかけしました。",
+        "",
+        "- 新しい広告ブロックのルールの一つが、通常の通信まで止めていました",
+        "- 新しいルールを使う前に、主なサイトの通常の通信が止まらないかを確認するようにしました",
+        "- YouTube が空白のときは、ブロックを 1 日休んで自動で開き直します"
+      ]
+    }
+  },
+  {
     "version": "1.6.0",
     "date": "2026-12-27",
     "title": "uBlock Origin 규칙으로 광고 차단",
