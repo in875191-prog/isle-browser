@@ -204,7 +204,8 @@ body.hero #head::before{content:"";position:absolute;left:4%;right:4%;top:-150px
 body.hero #head::after{content:"";position:absolute;left:10%;right:10%;top:-120px;height:200px;z-index:-1;pointer-events:none;
   background:radial-gradient(50% 60% at 50% 70%,rgba(147,197,253,.22),transparent 70%)}
 body.eco.hero #head::before,body.eco.hero #head::after{display:none}
-body.hero #hello{display:flex;align-items:flex-start;justify-content:center;gap:2px;margin-bottom:8px;cursor:pointer;user-select:none}
+body.hero #hello[hidden]{display:none}
+body.hero #hello{cursor:default;display:flex;align-items:flex-start;justify-content:center;gap:2px;margin-bottom:8px;user-select:none}
 #hello b{padding:10px 18px;border-radius:999px;background:#0b0c10;color:#fff;font-size:15.5px;font-weight:600;letter-spacing:-.01em;
   box-shadow:0 0 0 1px rgba(255,255,255,.12),0 10px 30px rgba(0,0,0,.35);animation:heroPop .5s cubic-bezier(.3,1.5,.5,1) both}
 @keyframes heroPop{from{opacity:0;transform:translateY(8px) scale(.9)}}

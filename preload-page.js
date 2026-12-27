@@ -75,7 +75,7 @@ function isleI18n(lang, D) {
 }
 // ── 언어 끝 ──
 let TR = null;
-if (["settings", "stellive", "music", "mini", "newtab"].some((f) => isShell(f + ".html")) || isExtPage("newtab.html")) try { const L = ipcRenderer.sendSync("i18n"); if (L && L.data) (TR = isleI18n(L.lang, L.data)).watch(document, "#sRow .t,.oc .ti,.it b.t,div.ti"); } catch (e) { console.error("[i18n]", e.message); }
+if (["settings", "stellive", "music", "mini", "newtab"].some((f) => isShell(f + ".html")) || isExtPage("newtab.html")) try { const L = ipcRenderer.sendSync("i18n"); if (L && L.data) (TR = isleI18n(L.lang, L.data)).watch(document, "#sRow .t,.oc .ti,.it b.t,div.ti,.ut"); } catch (e) { console.error("[i18n]", e.message); }
 
 // ── 유튜브 (페이지 자바스크립트와 같은 세계에서 실행) ──────────
 function ytMain() {
@@ -283,7 +283,7 @@ try {
 try {
   if (isExtPage("newtab.html") || isShell("newtab.html")) {
     const { contextBridge } = require("electron");
-    contextBridge.exposeInMainWorld("isleHome", { sys: () => ipcRenderer.invoke("home:sys"), openSettings: (s) => ipcRenderer.invoke("settings:open", s), get: () => ipcRenderer.invoke("st:home"), open: (u) => ipcRenderer.invoke("st:open", u), wx: () => ipcRenderer.invoke("home:wx") });
+    contextBridge.exposeInMainWorld("isleHome", { sys: () => ipcRenderer.invoke("home:sys"), openSettings: (s) => ipcRenderer.invoke("settings:open", s), get: () => ipcRenderer.invoke("st:home"), open: (u) => ipcRenderer.invoke("st:open", u), wx: () => ipcRenderer.invoke("home:wx"), suggest: (q) => ipcRenderer.invoke("suggest", String(q)), selectTab: (id) => ipcRenderer.invoke("tab:select2", Number(id)) });
   }
 } catch {}
 

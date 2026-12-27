@@ -1255,7 +1255,8 @@
 "아래 독": "Bottom dock",
 "아래 가운데에 모아서": "Gathered at the bottom center",
 "옆에 두는 막대를 왼쪽 · 오른쪽 중 어디에 둘지": "Which side the sidebar goes on",
-"옆에 두는 막대에서 쓰여요": "Used by the sidebar layouts"
+"옆에 두는 막대에서 쓰여요": "Used by the sidebar layouts",
+"주소창과 새 탭 검색창에 추천 검색어를 보여 줘요 (입력한 글자가 Google로 전송돼요)": "Show suggestions in the address bar and new tab search box (what you type is sent to Google)"
 },
 "p": [
 [

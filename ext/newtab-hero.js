@@ -1,6 +1,6 @@
 'use strict';
 
-// 가운데 큰 검색창 — 인사 말풍선 · 어디에 물어볼지(구글 · ChatGPT · Gemini · Claude) · 추천 목록
+// 가운데 큰 검색창 — 어디에 물어볼지(구글 · ChatGPT · Gemini · Claude) · 추천 목록
 (() => {
   const HAS = typeof chrome !== 'undefined' && !!chrome.storage?.local;
   const ENG = {
@@ -70,39 +70,16 @@
     if (!sugg.contains(e.target) && e.target !== q) showSugg(false);
   });
 
-  // ---------- 인사 말풍선 ----------
+  // ---------- 알림 말풍선 (평소엔 숨김, 알릴 것이 있을 때만 잠깐) ----------
   const ST = window.Study;
-  function greet() {
-    const hh = new Date().getHours();
-    const g = hh < 5 ? [ '아직 안 자요? 뭐 찾아볼까요?', '새벽엔 짧게만 하고 자요!' ]
-      : hh < 11 ? [ '좋은 아침! 오늘은 뭐 할까요?', '오늘 하루도 가볍게 시작해 봐요' ]
-      : hh < 14 ? [ '점심은 먹었어요? 뭐 할까요?', '오늘은 뭐 할까요?' ]
-      : hh < 18 ? [ '오늘은 뭐 할까요?', '뭐든 물어보세요' ]
-      : hh < 22 ? [ '오늘 하루 어땠어요? 뭐 할까요?', '저녁엔 뭐 할까요?' ]
-      : [ '오늘도 수고했어요. 뭐 찾아볼까요?', '자기 전에 뭐 할까요?' ];
-    let t = g[Math.floor(Date.now() / 36e5) % g.length], act = '';
-    if (ST) {
-      const nc = ST.nextClass(), dd = ST.upcomingDdays()[0], todos = ST.openTodos(), dueToday = todos.filter(x => x.due && ST.dLeft(x.due) <= 0);
-      if (nc && !nc.now && nc.left <= 60) {
-        t = `${nc.left}분 뒤 ${nc.c.name}${nc.c.room ? ` · ${nc.c.room}` : ''} 수업이에요`;
-        act = 'class';
-      } else if (dd && ST.dLeft(dd.date) <= 3) {
-        t = `${dd.t} ${ST.dLabel(ST.dLeft(dd.date))} · 오늘도 힘내요!`;
-        act = 'dday';
-      } else if (dueToday.length) {
-        t = `오늘까지 할 일 ${dueToday.length}개 남았어요`;
-        act = 'todo';
-      }
-    }
+  let sayT = 0;
+  function say(t) {
     $('helloText').textContent = t;
-    $('hello').dataset.act = act;
+    $('hello').hidden = false;
+    clearTimeout(sayT);
+    sayT = setTimeout(() => { $('hello').hidden = true; }, 3500);
   }
-  $('hello').addEventListener('click', () => {
-    const act = $('hello').dataset.act;
-    if (act && ST) ST.open(act); else q.focus();
-  });
   window.heroStudy = () => {
-    greet();
     if (on() && !q.value.trim() && sugg.classList.contains('open')) update();
   };
 
@@ -123,11 +100,23 @@
     }
   }
 
+  // ---------- 최근 검색어 (이 컴퓨터에만 저장) ----------
+  const APP = window.isleHome && window.isleHome.suggest ? window.isleHome : null;
+  const RK = 'isleRecentQ';
+  let sugOff = false;
+  const recentQ = () => { try { const v = JSON.parse(localStorage.getItem(RK)); return Array.isArray(v) ? v.filter(x => typeof x === 'string') : []; } catch { return []; } };
+  const saveQ = v => { try { v.length ? localStorage.setItem(RK, JSON.stringify(v.slice(0, 8))) : localStorage.removeItem(RK); } catch {} };
+  const remember = t => { if (APP && !sugOff && t.length <= 100) saveQ([ t, ...recentQ().filter(x => x !== t) ]); };
+  const checkOff = async () => { if (APP) try { sugOff = !!(await APP.suggest('')).off; } catch {} };
+  checkOff();
+
   // ---------- 추천 목록 ----------
   let rows = [], sel = -1, upT = 0, seq = 0;
   const ICO = {
     ask: k => `<span class="ri eng" style="--c:${ENG[k].color}">${icon(k, 16)}</span>`,
     go: '<span class="ri plain"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>',
+    find: '<span class="ri plain"><svg viewBox="0 0 24 24" width="15" height="15"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M20 20l-4.2-4.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></span>',
+    tab: '<span class="ri plain"><svg viewBox="0 0 24 24" width="15" height="15"><rect x="3.5" y="5" width="17" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 9.5h17" stroke="currentColor" stroke-width="1.8"/></svg></span>',
     clock: '<span class="ri plain"><svg viewBox="0 0 24 24" width="15" height="15"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v4l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>',
     cls: '<span class="ri plain"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span>',
     todo: '<span class="ri plain"><svg viewBox="0 0 24 24" width="15" height="15"><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>',
@@ -143,6 +132,7 @@
       if (nc) out.push({ ico: ICO.cls, html: `<b>${nc.now ? '지금 수업' : `${nc.c.start} 다음 수업`}</b> ${esc(nc.c.name)}${nc.c.room ? ` <em>· ${esc(nc.c.room)}</em>` : ''}`, run: () => ST.open('class') });
       for (const t of ST.openTodos().filter(x => x.due && ST.dLeft(x.due) <= 1).slice(0, 2)) out.push({ ico: ICO.todo, html: `${esc(t.t)} <em>· ${ST.dueLabel(t.due)}까지</em>`, run: () => ST.open('todo') });
     }
+    if (APP && !sugOff) for (const t of recentQ().slice(0, 6)) out.push({ ico: ICO.clock, html: `<span class="ut">${esc(t)}</span>`, del: t, run: () => send(t, eng()) });
     for (const it of recent) {
       if (out.length >= 4) break;
       out.push({ ico: favIco(it.url), html: `${esc(it.title)} <em>· ${esc(hostOf(it.url))}</em>`, go: it.url });
@@ -150,27 +140,61 @@
     return out;
   }
   // 빠른 계산 — 숫자 · 연산자만 있을 때만 계산해요
+  function evalExpr(src) {
+    const tk = src.match(/\d+\.?\d*|\.\d+|\*\*|[-+*/%()]/g) || [];
+    if (tk.join('') !== src.replace(/\s+/g, '')) throw 0;
+    let i = 0;
+    const add = () => { let v = mul(); while (tk[i] === '+' || tk[i] === '-') v = tk[i++] === '+' ? v + mul() : v - mul(); return v; };
+    const mul = () => { let v = una(); while (tk[i] === '*' || tk[i] === '/' || tk[i] === '%') { const o = tk[i++], r = una(); v = o === '*' ? v * r : o === '/' ? v / r : v % r; } return v; };
+    const una = () => tk[i] === '-' ? (i++, -una()) : tk[i] === '+' ? (i++, una()) : pow();
+    const pow = () => { const v = atom(); return tk[i] === '**' ? (i++, v ** una()) : v; };
+    const atom = () => {
+      const x = tk[i++];
+      if (x === '(') { const v = add(); if (tk[i++] !== ')') throw 0; return v; }
+      if (x === undefined || !/^[\d.]/.test(x)) throw 0;
+      return Number(x);
+    };
+    const v = add();
+    if (i < tk.length) throw 0;
+    return v;
+  }
   function calc(text) {
     const t = text.replace(/[×x]/g, '*').replace(/÷/g, '/').replace(/,/g, '').replace(/\^/g, '**').replace(/=$/, '').trim();
+    if (/^\d{2,4}-\d{1,4}-\d{1,4}$/.test(t)) return null; // 전화번호 · 날짜
     if (!/^[\d\s+\-*/().%]+$/.test(t) || !/\d/.test(t) || !/[+\-*/%]/.test(t.replace(/^-/, ''))) return null;
     try {
-      const v = Function(`"use strict";return (${t})`)();
+      const v = evalExpr(t);
       return typeof v === 'number' && isFinite(v) ? Math.round(v * 1e10) / 1e10 : null;
     } catch {
       return null;
     }
   }
+  // 앱이 알려 주는 추천: 열린 탭 · 바로가기 · 추천 검색어
+  const mark = (t, w) => {
+    const i = t.toLowerCase().indexOf(w.toLowerCase());
+    return i === 0 ? `${esc(t.slice(0, w.length))}<b>${esc(t.slice(w.length))}</b>` : esc(t);
+  };
+  function appRows(items, text) {
+    const k = eng(), out = [];
+    for (const it of items) {
+      if (it.type === 'q') {
+        if (k !== 'papago') out.push({ ico: ICO.find, html: `<span class="ut">${mark(it.text, text)}</span>`, run: () => send(it.text, k) });
+      } else out.push({ ico: it.type === 'tab' ? ICO.tab : ICO.star, html: `<span class="ut">${esc(it.title)}</span> <em>· ${it.type === 'tab' ? '열린 탭' : '바로가기'}</em>`, ...(it.type === 'tab' ? { run: () => APP.selectTab(it.id) } : { go: it.url }) });
+    }
+    return out;
+  }
+  let lastItems = [], rowsFor = null;
   async function typedRows(text) {
     const k = eng(), out = [];
     const v = calc(text);
     if (v != null) out.push({ ico: ICO.calc, html: `<b>= ${v.toLocaleString('ko-KR', { maximumFractionDigits: 10 })}</b> <em>· 눌러서 복사</em>`, run: () => {
       navigator.clipboard?.writeText(String(v));
       q.value = String(v);
-      $('helloText').textContent = `${v.toLocaleString('ko-KR')} 복사했어요`;
+      say(`${v.toLocaleString('ko-KR')} 복사했어요`);
     } });
     if (isUrl(text)) out.push({ ico: ICO.go, html: `<b>${esc(text)}</b> 로 가기`, go: /^https?:\/\//.test(text) ? text : 'https://' + text });
-    out.push({ ico: ICO.ask(k), html: `${esc(text)} <em>· ${esc(ENG[k].ask)}</em>`, run: () => send(text, k) });
-    if (k !== 'google') out.push({ ico: ICO.ask('google'), html: `${esc(text)} <em>· Google 검색</em>`, run: () => send(text, 'google') });
+    out.push({ ico: ICO.ask(k), html: `<span class="ut">${esc(text)}</span> <em>· ${esc(ENG[k].ask)}</em>`, run: () => send(text, k) });
+    if (k !== 'google') out.push({ ico: ICO.ask('google'), html: `<span class="ut">${esc(text)}</span> <em>· Google 검색</em>`, run: () => send(text, 'google') });
     if (HAS) {
       const [ bm, hs ] = await Promise.all([
         chrome.bookmarks?.search(text).catch(() => []) ?? [],
@@ -188,27 +212,43 @@
     if (ST && v == null && !isUrl(text)) out.push({ ico: ICO.todo, html: `${esc(text)} <em>· 할 일에 넣기</em>`, run: () => {
       ST.addTodo(text);
       q.value = '';
-      $('helloText').textContent = '할 일에 넣었어요 ✓';
+      say('할 일에 넣었어요 ✓');
       update();
     } });
     return out;
   }
   function paint() {
-    sugg.innerHTML = rows.map((r, i) => `<div class="sg${i === sel ? ' on' : ''}" role="option" data-i="${i}" aria-selected="${i === sel}">${r.ico}<span class="st">${r.html}</span></div>`).join('');
+    sugg.innerHTML = rows.map((r, i) => `<div class="sg${i === sel ? ' on' : ''}" role="option" data-i="${i}" aria-selected="${i === sel}">${r.ico}<span class="st">${r.html}</span>${r.del ? `<button type="button" class="sgx" tabindex="-1" title="지우기" aria-label="지우기">✕</button>` : ''}</div>`).join('');
     q.setAttribute('aria-expanded', String(rows.length > 0));
+    const cur = sugg.querySelector('.sg.on');
+    if (cur && sugg.scrollHeight > sugg.clientHeight) cur.scrollIntoView({ block: 'nearest' });
   }
   function showSugg(v) {
+    if (v && APP) sugg.style.maxHeight = Math.max(120, Math.min(440, innerHeight - sugg.getBoundingClientRect().top - 16)) + 'px'; // 창 아래로 넘치지 않게
     sugg.classList.toggle('open', !!v && rows.length > 0);
   }
   async function update() {
     if (!on()) return;
     const text = q.value.trim(), my = ++seq;
-    const r = text ? await typedRows(text) : idleRows();
+    const base = text ? await typedRows(text) : idleRows();
     if (my !== seq) return;
-    rows = r;
-    sel = text ? 0 : -1;
-    paint();
-    showSugg(document.activeElement === q || !text);
+    const put = (r, keep) => {
+      rows = r;
+      rowsFor = text;
+      if (!keep) sel = text ? 0 : -1;
+      paint();
+      showSugg(document.activeElement === q);
+    };
+    if (!text || !APP) return put(base);
+    // 새 추천이 올 때까지는 앞서 받은 것 중 맞는 것만 남겨 목록이 깜빡이지 않게 한다
+    const low = text.toLowerCase();
+    put([ ...base, ...appRows(lastItems.filter(x => (x.text || x.title || '').toLowerCase().includes(low) && x.text !== text), text) ]);
+    let res = null;
+    try { res = await APP.suggest(text); } catch {}
+    if (my !== seq || !res) return;
+    sugOff = !!res.off;
+    lastItems = res.items || [];
+    put([ ...base, ...appRows(lastItems, text) ], sel < base.length);
   }
   q.addEventListener('input', () => {
     clearTimeout(upT);
@@ -216,10 +256,21 @@
   });
   q.addEventListener('focus', () => {
     if (!on()) return;
+    if (APP) { if (q.value.trim()) showSugg(true); return; } // 빈 칸은 눌렀을 때만 펼친다
     if (!q.value.trim()) loadRecent().then(update); else showSugg(true);
   });
+  if (APP) {
+    q.addEventListener('click', () => { if (on() && !q.value.trim()) checkOff().then(update); });
+    q.addEventListener('blur', () => { seq++; clearTimeout(upT); showSugg(false); });
+  }
   sugg.addEventListener('mousedown', e => e.preventDefault());
   sugg.addEventListener('click', e => {
+    if (e.target.closest('.sgx')) {
+      const d = rows[Number(e.target.closest('.sg').dataset.i)];
+      if (d?.del) saveQ(recentQ().filter(x => x !== d.del));
+      update();
+      return;
+    }
     const r = rows[Number(e.target.closest('.sg')?.dataset.i)];
     if (r) pick(r);
   });
@@ -244,7 +295,7 @@
     }
     if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && rows.length) {
       e.preventDefault();
-      showSugg(true);
+      if (!sugg.classList.contains('open')) { showSugg(true); return; }
       sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + rows.length + 1) % (rows.length + 1);
       if (sel === rows.length) sel = -1;
       paint();
@@ -266,11 +317,15 @@
       location.href = /^https?:\/\//.test(text) ? text : 'https://' + text;
       return;
     }
+    if (k !== 'papago') remember(text);
     if (k === 'google' || !ENG[k]?.url) {
       q.value = text;
-      busy = true;
-      form.requestSubmit();
-      busy = false;
+      // submit 처리 중에는 requestSubmit 이 무시되므로 한 박자 뒤에 보낸다
+      setTimeout(() => {
+        busy = true;
+        form.requestSubmit();
+        busy = false;
+      }, 0);
       return;
     }
     location.href = ENG[k].url(text);
@@ -280,13 +335,14 @@
     if (!on() || busy) return;
     const text = q.value.trim();
     if (!text) return;
-    const r = sel >= 0 && sugg.classList.contains('open') ? rows[sel] : null;
+    const r = sel >= 0 && rowsFor === text && sugg.classList.contains('open') ? rows[sel] : null;
     if (r) {
       e.preventDefault();
       e.stopImmediatePropagation();
       pick(r);
       return;
     }
+    if (eng() === 'google' && !isUrl(text)) remember(text);
     if (eng() !== 'google' && !isUrl(text)) {
       e.preventDefault();
       e.stopImmediatePropagation();
@@ -309,7 +365,7 @@
         if (ev.results[ev.results.length - 1].isFinal) update();
       };
       rec.onerror = ev => {
-        if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') $('helloText').textContent = '마이크를 허용해야 말로 입력할 수 있어요';
+        if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') say('마이크를 허용해야 말로 입력할 수 있어요');
       };
       rec.onend = () => {
         rec = null;
@@ -327,11 +383,7 @@
 
   window.heroApply = () => {
     paintEngine();
-    if (on()) greet(); else showSugg(false);
+    if (!on()) showSugg(false);
   };
-  setInterval(() => {
-    if (!document.hidden && on()) greet();
-  }, 10 * 60e3);
   paintEngine();
-  greet();
 })();

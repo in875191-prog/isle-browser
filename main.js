@@ -939,7 +939,7 @@ function ipc() {
   // 주소창 추천: 열린 탭 · 바로가기 · 검색어 추천(구글)
   const sugCache = new Map();
   on("suggest", async (q) => {
-    q = String(q || "").trim(); if (!q || q.length > 200) return { items: [] };
+    const off = settings.suggest === false; q = String(q || "").trim(); if (!q || q.length > 200) return { items: [], off };
     const lq = q.toLowerCase(), items = [];
     for (const t of tabs) if (!t.music && t.url && items.length < 3 && ((t.title || "").toLowerCase().includes(lq) || t.url.toLowerCase().includes(lq)) && /^https?:/.test(t.url)) items.push({ type: "tab", id: t.id, title: t.title || t.url, url: t.url });
     for (const s of shortcuts || []) if (items.length < 5 && s.url && ((s.name || "").toLowerCase().includes(lq) || s.url.toLowerCase().includes(lq))) items.push({ type: "site", title: s.name || s.url, url: s.url });
@@ -955,7 +955,7 @@ function ipc() {
       }
       for (const s of list) if (s.toLowerCase() !== lq) items.push({ type: "q", text: s });
     }
-    return { items: items.slice(0, 10) };
+    return { items: items.slice(0, 10), off };
   });
   on("tab:select2", (id) => { selectTab(Number(id)); return true; });
   on("split:ratio", (r) => { if (split) { split.ratio = Math.min(0.8, Math.max(0.2, r)); layout(); push(); } });
