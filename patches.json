@@ -1,5 +1,46 @@
 [
   {
+    "version": "1.5.8",
+    "date": "2026-12-27",
+    "title": "화면 구성 4가지 추가",
+    "body": [
+      "탭과 주소창을 두는 방식을 4가지 더했습니다. 이제 8가지 중에 고를 수 있습니다.",
+      "",
+      "- 깔끔: 카드 없이 주소, 앱, 탭만 한 판에 둡니다",
+      "- 앱 · 탭 나눔: 앱은 왼쪽 끝에, 탭과 달력은 그 옆에 둡니다",
+      "- 한 줄: 주소와 탭을 맨 윗줄 하나에 모두 넣어 웹 화면이 가장 넓습니다",
+      "- 아래 독: 앱, 주소, 탭을 아래 가운데에 모읍니다",
+      "",
+      "바꾸는 곳은 설정 → 일반 → 화면 구성입니다. 새로 더한 구성에서는 주소를 사이트 이름만 짧게 보여 주고, 누르면 전체 주소가 나옵니다."
+    ],
+    "en": {
+      "title": "Four new layouts",
+      "body": [
+        "Four more ways to arrange tabs and the address bar have been added, for eight in total.",
+        "",
+        "- Tidy: address, apps and tabs on one plain panel, without cards",
+        "- Apps and tabs: apps on the edge, tabs and calendar beside them",
+        "- Single row: address and tabs all in the top row, for the largest page area",
+        "- Bottom dock: apps, address and tabs gathered at the bottom center",
+        "",
+        "Change it in Settings → General → Layout. The new layouts show only the site name, and the full address appears when you click it."
+      ]
+    },
+    "ja": {
+      "title": "画面レイアウトを4種類追加",
+      "body": [
+        "タブとアドレスバーの配置を4種類追加しました。これで8種類から選べます。",
+        "",
+        "- すっきり: カードなしで、アドレス、アプリ、タブだけを1枚に並べます",
+        "- アプリとタブを分ける: アプリは左端に、タブとカレンダーはその隣に置きます",
+        "- 1行: アドレスとタブを一番上の1行にまとめ、ページを最も広く表示します",
+        "- 下のドック: アプリ、アドレス、タブを下の中央にまとめます",
+        "",
+        "設定 → 一般 → 画面レイアウトで変更できます。新しいレイアウトではサイト名だけを短く表示し、クリックすると全体のアドレスが出ます。"
+      ]
+    }
+  },
+  {
     "version": "1.5.7",
     "date": "2026-12-27",
     "title": "유튜브 등에서 스크롤이 끊기던 문제 수정",
