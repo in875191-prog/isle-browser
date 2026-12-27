@@ -211,8 +211,10 @@ if (isYT) webFrame.executeJavaScript(`(${ytKeep.toString()})(${!!flags.music})`)
 if (/^https?:$/.test(location.protocol)) try {
   const U = ipcRenderer.sendSync("ubo", location.href);
   if (U) {
-    // 스크립트마다 따로 감싸, 하나가 실패해도 나머지는 돌고 페이지에 이름을 남기지 않게 한다
-    if (U.js.length) webFrame.executeJavaScript(U.js.map((x) => `(()=>{try{${x}\n}catch{}})();`).join("\n") + "0").catch(() => {});
+    // 스크립트마다 따로 감싸, 하나가 실패해도 나머지는 돌고 페이지에 이름을 남기지 않게 한다.
+    // 원래 함수 묶음(safeSelf)은 uBlock Origin 처럼 하나를 같이 쓴다. 따로 두면 앞 스크립트가 바꾼 JSON · fetch 를 뒤 스크립트가 다시 불러 몇 겹씩 느려진다
+    const INIT = "if (typeof scriptletGlobals === 'undefined') { var scriptletGlobals = {}; };";
+    if (U.js.length) webFrame.executeJavaScript("(()=>{const scriptletGlobals={};let S;" + U.js.map((x) => `(()=>{try{if(typeof safeSelf==="function"){if(S)safeSelf.safe=S;else S=safeSelf();}${x.replace(INIT, "")}\n}catch{}})();`).join("\n") + "})();0").catch(() => {});
     if (U.css) webFrame.insertCSS(U.css, { cssOrigin: "user" });
     if (isYT) { // 유튜브가 '광고 차단' 안내로 재생을 막았는지 본다
       const t = setInterval(() => {
