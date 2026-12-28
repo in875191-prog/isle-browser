@@ -1,5 +1,40 @@
 [
   {
+    "version": "1.6.4",
+    "date": "2026-12-28",
+    "title": "섬 뮤직 광고 · 가사 수정",
+    "body": [
+      "섬 뮤직에서 광고가 나오고 가사가 뜨지 않던 문제를 고쳤습니다.",
+      "",
+      "- 섬 패널에서 트는 곡에도 유튜브 광고 규칙이 적용됩니다",
+      "- 유튜브 자막을 화면에서 읽지 못하면 다른 방법으로 한 번 더 받아 옵니다",
+      "- 가사를 못 찾은 곡은 재생하는 동안 두 번까지 저절로 다시 찾습니다",
+      "- 유튜브가 막아 차단을 쉬는 동안 광고가 나오면 소리를 끄고, 건너뛰기 단추가 나오면 누릅니다"
+    ],
+    "en": {
+      "title": "Isle Music ads and lyrics fixed",
+      "body": [
+        "Fixed ads playing and lyrics not showing in Isle Music.",
+        "",
+        "- YouTube ad rules now also apply to songs played in the Isle panel",
+        "- If captions can't be read from the player, they are fetched another way",
+        "- Songs without lyrics are searched again, up to twice, while they play",
+        "- If an ad plays while blocking is paused, it is muted and skipped as soon as the skip button appears"
+      ]
+    },
+    "ja": {
+      "title": "音楽の広告と歌詞を修正",
+      "body": [
+        "音楽で広告が流れ、歌詞が表示されない問題を直しました。",
+        "",
+        "- パネルで再生する曲にも YouTube の広告ルールが適用されます",
+        "- 再生画面から字幕を読めないときは、別の方法でもう一度受け取ります",
+        "- 歌詞が見つからない曲は、再生中に 2 回まで自動で探し直します",
+        "- ブロックを休んでいる間に広告が流れたら音を消し、スキップボタンが出たら押します"
+      ]
+    }
+  },
+  {
     "version": "1.6.3",
     "date": "2026-12-27",
     "title": "유튜브 렉 수정",
