@@ -1259,7 +1259,8 @@
 "주소창과 새 탭 검색창에 추천 검색어를 보여 줘요 (입력한 글자가 Google로 전송돼요)": "Show suggestions in the address bar and new tab search box (what you type is sent to Google)",
 "uBlock Origin 규칙으로 막아요. 유튜브가 재생을 막으면 하루 동안 저절로 쉬어요 (새로고침 후 적용)": "Blocks using uBlock Origin's rules. If YouTube stops playback, it pauses itself for a day (reload to apply)",
 "배너·팝업·추적 스크립트를 막아요. uBlock Origin · EasyList 규칙을 12시간마다 새로 받아요": "Blocks banners, popups and tracking scripts. uBlock Origin and EasyList rules are refreshed every 12 hours",
-"uBlock Origin 규칙으로 영상 광고를 막아요": "Blocks video ads using uBlock Origin's rules"
+"uBlock Origin 규칙으로 영상 광고를 막아요": "Blocks video ads using uBlock Origin's rules",
+"유튜브 광고가 끝나면 곡이 이어져요": "Your song continues after the YouTube ad"
 },
 "p": [
 [

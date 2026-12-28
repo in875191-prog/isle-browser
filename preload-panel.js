@@ -1,6 +1,22 @@
 "use strict";
 // 섬 패널: 고른 언어로 글만 바꾼다
-const { ipcRenderer } = require("electron");
+const { ipcRenderer, webFrame } = require("electron");
+// 패널 안에 끼워 넣은 유튜브 플레이어: uBlock Origin 규칙만 넣고 끝낸다 (preload-page.js 와 같은 방식). 다른 사이트의 끼워 넣은 화면에서는 아무 일도 하지 않는다
+if (!process.isMainFrame) {
+  if (/(^|\.)youtube(-nocookie)?\.com$/.test(location.hostname)) try {
+    const U = ipcRenderer.sendSync("ubo", location.href);
+    if (U) {
+      const INIT = "if (typeof scriptletGlobals === 'undefined') { var scriptletGlobals = {}; };";
+      if (U.js.length) webFrame.executeJavaScript("(()=>{const scriptletGlobals={};let S;" + U.js.map((x) => `(()=>{try{if(typeof safeSelf==="function"){if(S)safeSelf.safe=S;else S=safeSelf();}${x.replace(INIT, "")}\n}catch{}})();`).join("\n") + "})();0").catch(() => {});
+      if (U.css) webFrame.insertCSS(U.css, { cssOrigin: "user" });
+      const t = setInterval(() => {
+        const e = document.querySelector("ytd-enforcement-message-view-model, .ytp-error a[href*='answer/3037019']");
+        if (e && e.getClientRects().length) { clearInterval(t); ipcRenderer.send("yt:blocked"); }
+      }, 1500);
+    }
+  } catch (e) { console.error("[ubo]", e.message); }
+  return;
+}
 // ── 언어 (lib/i18n.js 와 같은 내용) ──
 // 화면 글 번역기. 원본은 한국어이고, 고른 언어의 사전(lib/lang/*.json)으로 바꾼다.
 // 사전에 없는 글과 사이트 제목 · 곡 이름처럼 사용자의 글은 그대로 둔다.

@@ -808,9 +808,9 @@ function uboPage(url) {
   } catch (e) { console.error("[ubo]", e?.message || e); return null; }
 }
 const ytPaused = () => Number(settings.ytPause) > Date.now();
-function ytBlocked(wc) { // 유튜브가 광고 차단 안내로 재생을 막거나 화면이 비어 있으면, 하루 동안 유튜브에서만 차단을 멈추고 다시 연다
-  if (ytPaused() || !settings.ytAdskip || !YTH.test(hnOf(wc.getURL()))) return;
-  settings.ytPause = Date.now() + 24 * 3600e3; saveSettings(); void uboUpdate(true); wc.reload();
+function ytBlocked(f) { // 유튜브가 광고 차단 안내로 재생을 막거나 화면이 비어 있으면, 하루 동안 유튜브에서만 차단을 멈추고 다시 연다
+  if (!f || ytPaused() || !settings.ytAdskip || !YTH.test(hnOf(f.url))) return;
+  settings.ytPause = Date.now() + 24 * 3600e3; saveSettings(); void uboUpdate(true); f.reload();
 }
 
 // ── AI ──────────────────────────────────────────────────────
@@ -1129,7 +1129,7 @@ function ipc() {
   on("yt:seek", (sec) => active()?.view?.webContents.executeJavaScript(`(()=>{const v=document.querySelector('video');if(v){v.currentTime=${Number(sec) || 0};v.play&&v.play()}})()`));
   on("yt:is", () => /(^|\.)youtube\.com$/.test(new URL(active()?.url || "about:blank").hostname));
   ipcMain.on("ubo", (e, url) => { e.returnValue = uboPage(String(url || "")); });
-  ipcMain.on("yt:blocked", (e) => ytBlocked(e.sender));
+  ipcMain.on("yt:blocked", (e) => ytBlocked(e.senderFrame));
   ipcMain.on("flags", (e) => { e.returnValue = { ytAdskip: settings.ytAdskip, chzzkMax: settings.chzzkMax, music: tabs.some((t) => t.music && t.view && t.view.webContents === e.sender), shellBase: require("url").pathToFileURL(path.join(__dirname, "shell")).href + "/", extId, edition: EDITION, animMusic: settings.animMusic !== false }; });
 }
 
@@ -1238,7 +1238,7 @@ async function start() {
   win.contentView.addChildView(barView);
   barWC.loadFile(path.join(__dirname, "shell", "bar.html")).catch(() => {});
   if (extId) {
-    panelView = new WebContentsView({ webPreferences: { preload: path.join(__dirname, "preload-panel.js"), sandbox: true, contextIsolation: true } });
+    panelView = new WebContentsView({ webPreferences: { preload: path.join(__dirname, "preload-panel.js"), nodeIntegrationInSubFrames: true, sandbox: true, contextIsolation: true } });
     panelView.setBackgroundColor("#00000000"); panelView.setBorderRadius?.(12); panelView.setVisible(false);
     win.contentView.addChildView(panelView);
     panelView.webContents.on("before-input-event", (e, i) => onKey(i, e));
