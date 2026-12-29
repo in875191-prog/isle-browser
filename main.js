@@ -123,8 +123,10 @@ function looksLikeUrl(t) {
   if (/\s/.test(t)) return false;
   return /^(localhost|\d{1,3}(\.\d{1,3}){3})(:\d+)?(\/|$)/.test(t) || /^[^\s/]+\.[a-z]{2,}(:\d+)?([/?#]|$)/i.test(t);
 }
+const LOCAL = require("./lib/local.js"), PICK = require("./lib/picker.js");
 function resolveInput(t) {
   t = t.trim();
+  const lf = LOCAL.fromText(t); if (lf) return lf;
   if (!t) return newTabUrl();
   if (/^isle:\/\/settings/i.test(t)) return settingsUrl();
   if (looksLikeUrl(t)) return /^[a-z][a-z0-9+.-]*:\/\//i.test(t) || /^(about|chrome-extension|file|data|view-source):/i.test(t) ? t : (/^(localhost|\d{1,3}(\.\d{1,3}){3})(:|\/|$)/.test(t) ? "http://" : "https://") + t;
@@ -268,6 +270,7 @@ const setPopupHandler = (wc) => wc.setWindowOpenHandler(({ url: u, disposition, 
 // 치지직 '확장 프로그램 설치' 연결 프로그램(naverliveconnector:) 호출은 윈도우 '앱 다운로드' 창만 띄우므로 막는다
 app.on("web-contents-created", (_e, wc) => {
   const blk = (e, u) => { const s = typeof u === "string" ? u : (u && u.url) || ""; if (/^naverliveconnector:/i.test(s)) e.preventDefault(); else if (/^mailto:/i.test(s) && (!e.isMainFrame || e.isMainFrame)) { e.preventDefault(); shell.openExternal(s).catch(() => {}); } };
+  PICK.contents(wc);
   wc.on("will-navigate", blk); wc.on("will-frame-navigate", blk); wc.on("will-redirect", blk);
 });
 // ── 계정(프로필): 계정마다 쿠키 · 로그인이 따로인 저장 공간. 앱 화면(새 탭 · 설정)은 늘 기본 공간에서 연다 ──
@@ -293,7 +296,7 @@ function swapView(tab, url) {
 }
 function loadInTab(tab, url) { if (needSwap(tab.view.webContents, url)) swapView(tab, url); else tab.view.webContents.loadURL(url).catch(() => {}); }
 function makeView(url) {
-  const view = new WebContentsView({ webPreferences: { preload: path.join(__dirname, "preload-page.js"), sandbox: true, contextIsolation: true, spellcheck: true, session: sessionFor(url) } });
+  const view = new WebContentsView({ webPreferences: { preload: path.join(__dirname, "preload-page.js"), sandbox: true, contextIsolation: true, spellcheck: true, navigateOnDragDrop: true, session: sessionFor(url) } });
   // Ctrl+휠 확대: 브라우저가 알려 주는 신호를 쓴다. 페이지에 휠 감지를 걸면 바쁜 사이트에서 스크롤이 멈춘다
   const zw = view.webContents; let zt = 0; zw.on("zoom-changed", (_e, d) => { if (zw.isDestroyed() || Date.now() - zt < 50) return; zt = Date.now(); setZoom(zw, zw.getZoomFactor() + (d === "in" ? 0.1 : -0.1)); });
   const wc = view.webContents;
@@ -330,7 +333,7 @@ function attach(tab) { win.contentView.addChildView(tab.view); }
 function detach(tab) { try { win.contentView.removeChildView(tab.view); } catch {} }
 
 function createTab(input, select = true) {
-  const url = input ? (looksLikeUrl(input) || /^data:/.test(input) ? resolveInput(input) : input) : newTabUrl();
+  const url = input ? (looksLikeUrl(input) || /^data:/.test(input) || LOCAL.fromText(input) ? resolveInput(input) : input) : newTabUrl();
   const { view } = makeView(url);
   const tab = { id: nextId++, view, url, title: "", favicon: "", loading: true, sleeping: false, lastActive: Date.now() };
   tabs.push(tab); wire(tab);
@@ -572,6 +575,7 @@ function onKey(input, e) {
   if (c && !input.shift && k === "t") { stop(); createTab(null, true); focusUrl(); }
   else if (c && input.shift && k === "t") { stop(); const u = closedTabs.pop(); if (u) createTab(u, true); }
   else if (c && !input.shift && k === "w") { stop(); closeTab(activeId); }
+  else if (c && !input.shift && k === "o") { stop(); void openFile(); }
   else if (c && !input.shift && k === "l") { stop(); focusUrl(); }
   else if ((c && k === "r") || k === "f5") { stop(); if (input.shift) wc?.reloadIgnoringCache(); else wc?.reload(); }
   else if (c && k === "b") { stop(); if (!isSide(mode()) || !leftFits()) toggleLeftOverlay(); else openLeft(!leftOpen); }
@@ -605,6 +609,11 @@ async function copyImage(wc, p, src, direct) {
   } catch (e) { if (direct && !wc.isDestroyed()) { wc.copyImageAt(p.x, p.y); return true; }
     dialog.showMessageBox(win, { type: "info", message: "이 이미지는 복사하지 못했어요.", detail: "사이트가 막아 둔 이미지일 수 있어요. 이미지 저장을 써 보세요." }).catch(() => {}); return false; }
 }
+async function openFile() { // Ctrl+O · 우클릭 메뉴
+  const r = await dialog.showOpenDialog(win, { title: "파일 열기", properties: ["openFile"], filters: [{ name: "웹페이지 · 문서 · 그림", extensions: LOCAL.EXTS }] });
+  if (!r.canceled) openLocal(LOCAL.fromPath(r.filePaths[0]));
+}
+function openLocal(u) { if (!u) return false; const a = active(); if (a && a.view && /newtab\.html/.test(a.url || "")) loadInTab(a, u); else createTab(u, true); return true; }
 async function pageMenu(tab, p) {
   const wc = tab.view.webContents, direct = p.mediaType === "image" && !!p.srcURL && p.hasImageContents !== false;
   let img = p.mediaType === "image" ? p.srcURL : "";
@@ -620,7 +629,7 @@ async function pageMenu(tab, p) {
   if (p.linkURL) items.push({ label: "새 탭에서 링크 열기", click: () => createTab(p.linkURL, false) }, { label: "링크 주소 복사", click: () => clipboard.writeText(p.linkURL) }, { type: "separator" });
   if (img) items.push({ label: "이미지 복사", click: () => { void copyImage(wc, p, img, direct); } }, { label: "이미지 저장", click: () => wc.downloadURL(img) }, { label: "이미지 주소 복사", click: () => clipboard.writeText(img) }, { label: "새 탭에서 이미지 열기", click: () => createTab(img, true) }, { type: "separator" });
   if (p.isEditable) items.push({ role: "cut", label: "잘라내기" }, { role: "copy", label: "복사" }, { role: "paste", label: "붙여넣기" }, { role: "selectAll", label: "전체 선택" }, { type: "separator" });
-  if (!sel && !p.linkURL && !p.isEditable) items.push({ label: "뒤로", enabled: wc.navigationHistory.canGoBack(), click: () => wc.navigationHistory.goBack() }, { label: "앞으로", enabled: wc.navigationHistory.canGoForward(), click: () => wc.navigationHistory.goForward() }, { label: "새로고침", click: () => wc.reload() }, { type: "separator" });
+  if (!sel && !p.linkURL && !p.isEditable) items.push({ label: "뒤로", enabled: wc.navigationHistory.canGoBack(), click: () => wc.navigationHistory.goBack() }, { label: "앞으로", enabled: wc.navigationHistory.canGoForward(), click: () => wc.navigationHistory.goForward() }, { label: "새로고침", click: () => wc.reload() }, { label: "파일 열기", accelerator: "Ctrl+O", registerAccelerator: false, click: () => { void openFile(); } }, { type: "separator" });
   if (p.linkURL) items.unshift({ label: "링크를 옆 화면에서 열기", click: () => openLinkSplit(p.linkURL) }, { type: "separator" });
   if (!sel) items.push({ label: "이 페이지를 AI에게 물어보기", click: () => { void askSite({ mode: "page" }); } });
   items.push({ label: "검사", click: () => wc.inspectElement(p.x, p.y) });
@@ -654,6 +663,7 @@ function fromChzzk(d) { // 치지직 페이지가 보낸 요청(광고 감지용
   try { if (CHZ.test(hnOf(d.url))) return true; if (CHZ.test(hnOf(d.referrer))) return true; return CHZ.test(hnOf(d.webContents && d.webContents.getURL && d.webContents.getURL())); } catch { return false; }
 }
 const APP_REFERER = "https://kr.isle.browser/";
+const FILE_BASE = require("url").pathToFileURL(__dirname).href + "/";
 function installNet(ses = session.defaultSession) {
   const wr = ses.webRequest;
   const fromExt = (d) => { try { return isExtUrl(d.frame?.parent?.url) || isExtUrl(d.referrer) || isExtUrl(d.webContents?.getURL()); } catch { return false; } };
@@ -664,6 +674,7 @@ function installNet(ses = session.defaultSession) {
   const VIDEO = /^https:\/\/[\w.-]+\.googlevideo\.com\/videoplayback/;
   wr.onBeforeRequest({ urls: ["<all_urls>"] }, (d, cb) => {
     if (VIDEO.test(d.url)) return cb({}); // 유튜브 영상 조각은 바로 보낸다
+    if (/^file:/i.test(d.url)) { let pg = ""; try { pg = d.webContents.getURL(); } catch {} return cb(LOCAL.blocked(d, pg, FILE_BASE) ? { cancel: true } : {}); }
     if (bgWatch(d)) return cb({ cancel: true });
     if (settings.chzzkMax !== false && /chunklist[^/]*\.m3u8/.test(d.url) && fromChzzk(d)) return void chzPick(d.url).then((u) => cb(u ? { redirectURL: u } : {}), () => cb({}));
     // 치지직은 광고 요청이 막히면 '광고 차단' 안내를 띄운다 — 요청은 통과시키고 광고 응답만 crackle 이 광고 없는 응답으로 바꾼다
@@ -906,7 +917,7 @@ function ipc() {
     dlSend();
   });
   const SHELL_BASE = require("url").pathToFileURL(path.join(__dirname, "shell")).href + "/";
-  const SENS = /^(prof:|welcome:|sb:width|layout:(set|side)|settings:(set|get)|data:clear|blocked:reset|ext:(store|pickDir|pickFile|remove|list)|isle:ext|icon:(pick|reset)|default:set|app:relaunch|perms:)/;
+  const SENS = /^(prof:|welcome:|sb:width|layout:(set|side)|settings:(set|get)|data:clear|blocked:reset|ext:(store|pickDir|pickFile|remove|list)|isle:ext|icon:(pick|reset)|default:set|app:relaunch|perms:|file:)/;
   const trusted = (e) => { let u = ""; try { u = (e.senderFrame && e.senderFrame.url) || e.sender.getURL(); } catch {} return u.startsWith(SHELL_BASE) || (!!extId && u.startsWith("chrome-extension://" + extId + "/")); };
   const on = (ch, fn) => ipcMain.handle(ch, (e, ...a) => { if (SENS.test(ch) && !trusted(e)) throw new Error("허용되지 않은 요청"); return fn(...a); });
   // 사이트 권한 목록 (설정 화면)
@@ -917,6 +928,7 @@ function ipc() {
   on("tab:select", (id) => selectTab(id));
   on("tab:move", (id, target, after) => { const i = tabs.findIndex((t) => t.id === id); if (i < 0 || id === target) return; const [t] = tabs.splice(i, 1); let j = tabs.findIndex((x) => x.id === target); if (j < 0) { tabs.splice(i, 0, t); return; } if (after) j++; tabs.splice(j, 0, t); push(); });
   on("nav", (t) => navigate(t));
+  on("file:open", (p) => openLocal(LOCAL.fromPath(String(p || "")) || LOCAL.fromText(p)));
   // 왼쪽 바 바로가기: 새 탭이나 빈 탭이면 그 자리에, 아니면 새 탭으로 열어서 보던 사이트를 덮어쓰지 않는다
   on("quick:open", (u) => {
     const a = active(), cur = (a && a.url) || "";
@@ -1139,7 +1151,7 @@ async function start() {
   require("./lib/player").init({ dir: __dirname, active, win: () => win, musicUrl, tabs: () => tabs, createTab, closeTab, ytId, push, openMusicTab, settings: () => settings, icon: () => ICON_DEFAULT() });
   loadSettings();
   I18N.set(settings.lang, app.getLocale()); I18N.patch(require("electron"));
-  ipc();
+  ipc(); PICK.init({ dir: __dirname, win: () => win, settings: () => settings, save: saveSettings });
   if (MAC) macMenu();
   setupSession = (ses) => {
   ses.setUserAgent(app.userAgentFallback);
@@ -1150,24 +1162,29 @@ async function start() {
   const APP_BASE = require("url").pathToFileURL(path.join(__dirname, "shell")).href + "/";
   const internal = (u) => { u = u || ""; return u.startsWith(APP_BASE) || (!!extId && u.startsWith("chrome-extension://" + extId + "/")); };
   const permKey = (origin, perm, d) => origin + "|" + perm + (perm === "media" && d && d.mediaTypes && d.mediaTypes.length ? ":" + [...d.mediaTypes].sort().join(",") : "");
+  const fileKey = (u) => u.split(/[?#]/)[0];
   const asking = new Map();
+  PICK.session(ses);
   ses.setPermissionRequestHandler((wc, perm, cb, d) => {
     const url = (d && d.requestingUrl) || (wc && !wc.isDestroyed() ? wc.getURL() : "");
     if (internal(url) || PERM_AUTO.has(perm) || perm === "mediaKeySystem") return cb(true);
-    if (!/^https?:/i.test(url)) return cb(false); // data: · file: 등 출처를 알 수 없는 곳은 묻지 않고 거부
-    let origin = ""; try { origin = new URL(url).origin; } catch { return cb(false); }
+    if (perm === "display-capture") return cb(/^(https?|file):/i.test(url)); // 무엇을 보여 줄지는 화면 고르기 창에서 정한다
+    const local = /^file:/i.test(url); if (!/^https?:/i.test(url) && !local) return cb(false); // data: 등 출처를 알 수 없는 곳은 묻지 않고 거부
+    let origin = ""; try { origin = local ? fileKey(url) : new URL(url).origin; } catch { return cb(false); } // 내 파일은 파일마다 따로 묻는다
     const key = permKey(origin, perm, d), saved = (settings.perms || {})[key];
     if (saved === true || saved === false) return cb(saved);
     if (asking.has(key)) { asking.get(key).push(cb); return; }
     asking.set(key, [cb]);
     const what = perm === "media" && d && d.mediaTypes ? d.mediaTypes.map((t) => (t === "video" ? "카메라" : "마이크")).join(" · ") : PERM_NAME[perm] || perm;
-    dialog.showMessageBox(win, { type: "question", buttons: ["허용", "차단"], defaultId: 1, cancelId: 1, noLink: true, title: "권한 요청", message: `${new URL(origin).hostname} 에서 ${what} 사용을 요청해요`, detail: "허용하면 이 사이트가 해당 기능을 쓸 수 있어요. 나중에 설정 → 광고 · 개인정보 → 사이트 권한에서 바꿀 수 있어요.", checkboxLabel: "이 사이트에 대해 기억하기", checkboxChecked: true })
+    dialog.showMessageBox(win, { type: "question", buttons: ["허용", "차단"], defaultId: 1, cancelId: 1, noLink: true, title: "권한 요청", message: `${local ? decodeURIComponent(origin.split("/").pop()) : new URL(origin).hostname} 에서 ${what} 사용을 요청해요`, detail: "허용하면 이 사이트가 해당 기능을 쓸 수 있어요. 나중에 설정 → 광고 · 개인정보 → 사이트 권한에서 바꿀 수 있어요.", checkboxLabel: "이 사이트에 대해 기억하기", checkboxChecked: true })
       .then((r) => { const ok = r.response === 0; if (r.checkboxChecked) { settings.perms = { ...(settings.perms || {}), [key]: ok }; saveSettings(); } for (const f of asking.get(key) || []) f(ok); asking.delete(key); })
       .catch(() => { for (const f of asking.get(key) || []) f(false); asking.delete(key); });
   });
   ses.setPermissionCheckHandler((wc, perm, origin, d) => {
     const ru = (d && (d.requestingUrl || d.embeddingOrigin)) || "";
     if (internal(ru) || internal((origin || "") + "/") || PERM_AUTO.has(perm) || perm === "mediaKeySystem") return true;
+    if (/^(hid|serial|usb|display-capture)$/.test(perm)) return /^(https?|file):/i.test(ru || origin || ""); // 기기는 기기 고르기 창에서 고른 것만 쓸 수 있다
+    if (/^file:/i.test(origin || "") || /^file:/i.test(ru)) origin = fileKey(ru || (wc && !wc.isDestroyed() ? wc.getURL() : ""));
     const P = settings.perms || {}; return Object.keys(P).some((k) => P[k] === true && k.startsWith(origin + "|" + perm));
   });
   ses.on("will-download", (_e, item) => {
@@ -1253,7 +1270,7 @@ async function start() {
 
   await base; await left;
   const saved = settings.restoreTabs === false ? [] : (settings.tabs || []).filter((u) => u && !/^data:/.test(u));
-  const argUrl = process.argv.slice(1).find((a) => /^https?:\/\//i.test(a));
+  const argUrl = process.argv.slice(1).find((a) => /^https?:\/\//i.test(a)) || LOCAL.fromArgs(process.argv);
   if (ENV.ISLE_OPEN) createTab(ENV.ISLE_OPEN, true);
   else if (argUrl) { createTab(argUrl, true); }
   else if (saved.length) restore(saved, settings.tabInfo); else createTab(null, true);
@@ -1427,11 +1444,12 @@ function macMenu() {
 // 다른 앱에서 누른 링크: macOS 는 실행 인자가 아니라 이 이벤트로 준다 (창이 뜨기 전이면 기다렸다가 연다)
 let openLater = [], ready = false;
 app.on("open-url", (e, u) => { e.preventDefault(); if (!/^https?:\/\//i.test(u)) return; if (ready && win && !win.isDestroyed()) { win.show(); win.focus(); createTab(u, true); } else openLater.push(u); });
+app.on("open-file", (e, p) => { e.preventDefault(); const u = LOCAL.fromPath(p); if (!u) return; if (ready && win && !win.isDestroyed()) { win.show(); win.focus(); createTab(u, true); } else openLater.push(u); });
 app.on("activate", () => { if (ready && win && !win.isDestroyed()) { win.show(); win.focus(); } });
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) app.quit();
 else {
-  app.on("second-instance", (_e, argv) => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); const u = argv.find((a) => /^https?:\/\//.test(a)); if (u) createTab(u, true); } });
+  app.on("second-instance", (_e, argv, cwd) => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); const u = argv.find((a) => /^https?:\/\//.test(a)) || LOCAL.fromArgs(argv, cwd); if (u) createTab(u, true); } });
   app.whenReady().then(start).then(() => { ready = true; openLater.splice(0).forEach((u) => createTab(u, true)); }).then(setupAutoUpdate);
 }
 

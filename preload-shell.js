@@ -73,6 +73,7 @@ contextBridge.exposeInMainWorld("isle", {
   nav: inv("nav"), quickOpen: inv("quick:open"), back: inv("back"), forward: inv("forward"), reload: inv("reload"),
   sidebar: inv("sidebar"), splitToggle: inv("split:toggle"), musicOpen: inv("music:open"), musicTab: inv("mu:openTab"), stelliveTab: inv("st:openTab"), edition: (() => { try { return ipcRenderer.sendSync("isle:edition"); } catch { return "full"; } })(), shortcutAdd: inv("shortcut:add"), aiSite: inv("ai:site"), shortcutRefresh: inv("shortcut:refresh"), musicStop: inv("music:stop"), splitWith: inv("split:with"), splitRatio: inv("split:ratio"), zoom: inv("zoom"),
   leftbar: inv("leftbar"), leftHover: inv("leftHover"), openSettings: inv("settings:open"), islandToggle: inv("island:toggle"), newtabAct: inv("newtab:act"), wx: inv("home:wx"), sys: inv("home:sys"), wxRetry: inv("home:wxRetry"), fxToggle: inv("home:fx"),
+  pickGet: inv("pick:get"), pickDone: inv("pick:done"),
   getSettings: inv("settings:get"), setSettings: inv("settings:set"),
   aiAsk: inv("ai:ask"), aiAbort: inv("ai:abort"),
   find: inv("find"), findStop: inv("find:stop"),

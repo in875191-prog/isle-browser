@@ -252,7 +252,13 @@ try {
 try {
   if (isExtPage("newtab.html") || isShell("newtab.html")) {
     const { contextBridge } = require("electron");
-    contextBridge.exposeInMainWorld("isleHome", { sys: () => ipcRenderer.invoke("home:sys"), openSettings: (s) => ipcRenderer.invoke("settings:open", s), get: () => ipcRenderer.invoke("st:home"), open: (u) => ipcRenderer.invoke("st:open", u), wx: () => ipcRenderer.invoke("home:wx"), suggest: (q) => ipcRenderer.invoke("suggest", String(q)), selectTab: (id) => ipcRenderer.invoke("tab:select2", Number(id)) });
+    contextBridge.exposeInMainWorld("isleHome", { sys: () => ipcRenderer.invoke("home:sys"), openSettings: (s) => ipcRenderer.invoke("settings:open", s), get: () => ipcRenderer.invoke("st:home"), open: (u) => ipcRenderer.invoke("st:open", u), wx: () => ipcRenderer.invoke("home:wx"), suggest: (q) => ipcRenderer.invoke("suggest", String(q)), selectTab: (id) => ipcRenderer.invoke("tab:select2", Number(id)), openPath: (p) => ipcRenderer.invoke("file:open", String(p)) });
+    // 새 탭에 html · PDF 를 끌어다 놓으면 그 파일을 연다 (그림은 지금처럼 배경으로)
+    addEventListener("drop", (e) => {
+      const f = e.dataTransfer && e.dataTransfer.files[0]; if (!f || !/\.(x?html?|mhtml?|svg|pdf|txt|md|json|xml)$/i.test(f.name)) return;
+      e.preventDefault(); e.stopImmediatePropagation(); if (document.body) document.body.classList.remove("dragging");
+      const p = require("electron").webUtils.getPathForFile(f); if (p) ipcRenderer.invoke("file:open", p);
+    }, true);
   }
 } catch {}
 

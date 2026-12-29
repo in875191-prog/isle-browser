@@ -474,7 +474,7 @@ async function permRender(P) {
   for (const k of ks) {
     const [o, pr] = k.split("|"); const [perm, types] = pr.split(":");
     const r = document.createElement("div"); r.className = "row";
-    const t = document.createElement("div"); t.className = "txt"; const b = document.createElement("b"); b.textContent = o.replace(/^https?:\/\//, ""); const sm = document.createElement("small"); sm.textContent = (types ? types.replace("video", "카메라").replace("audio", "마이크").replace(",", " · ") : PNAME[perm] || perm) + " · " + (P[k] ? "허용" : "차단"); t.append(b, sm);
+    const t = document.createElement("div"); t.className = "txt"; const b = document.createElement("b"); b.textContent = o.replace(/^https?:\/\//, ""); const sm = document.createElement("small"); sm.textContent = (types && /^(hid|usb|serial)$/.test(perm) ? (PNAME[perm] || perm) + " · " + (types.replace(/^\S+ ?/, "") || types) : types ? types.replace("video", "카메라").replace("audio", "마이크").replace(",", " · ") : PNAME[perm] || perm) + " · " + (P[k] ? "허용" : "차단"); t.append(b, sm);
     const c = document.createElement("div"); c.className = "ctl"; const bt = document.createElement("button"); bt.className = "btn"; bt.textContent = "지우기"; bt.onclick = async () => permRender(await api.permsClear(k)); c.append(bt);
     r.append(t, c); box.append(r);
   }

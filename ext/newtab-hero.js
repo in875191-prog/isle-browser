@@ -312,7 +312,9 @@
     }
   }, true);
 
+  const isPath = t => !!(APP && APP.openPath && /^["']?([a-z]:[\\/]|file:)/i.test(t));
   function send(text, k) {
+    if (isPath(text)) { APP.openPath(text); return; } // C:\\… 같은 내 컴퓨터의 파일
     if (isUrl(text)) {
       location.href = /^https?:\/\//.test(text) ? text : 'https://' + text;
       return;
@@ -342,6 +344,7 @@
       pick(r);
       return;
     }
+    if (isPath(text)) { e.preventDefault(); e.stopImmediatePropagation(); send(text, eng()); return; }
     if (eng() === 'google' && !isUrl(text)) remember(text);
     if (eng() !== 'google' && !isUrl(text)) {
       e.preventDefault();
