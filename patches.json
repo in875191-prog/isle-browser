@@ -1,5 +1,43 @@
 [
   {
+    "version": "1.6.5",
+    "date": "2026-12-30",
+    "title": "내 파일 열기, 기기 선택 창",
+    "body": [
+      "컴퓨터에 있는 index.html 같은 파일을 열 수 있고, 사이트가 기기를 고르게 할 때 선택 창이 뜹니다.",
+      "",
+      "- Ctrl+O, 우클릭 → 파일 열기, 끌어다 놓기, 주소창에 경로 쓰기로 엽니다. html · PDF · 그림 · 영상 등을 열 수 있습니다",
+      "- 윈도우에서 html을 섬 브라우저로 열어도 파일이 열리지 않던 문제를 고쳤습니다",
+      "- USB · 게임패드 등 · 시리얼 · 블루투스 기기 선택 창이 생겼습니다. 고른 기기만 사이트가 쓸 수 있고, 다음부터는 다시 묻지 않습니다. 설정의 사이트 권한에서 지울 수 있습니다",
+      "- 화면 공유를 누르면 공유할 화면이나 창을 고를 수 있습니다",
+      "- 연 html 파일이 컴퓨터의 다른 파일 내용을 읽지 못하게 막았습니다"
+    ],
+    "en": {
+      "title": "Open local files, device picker",
+      "body": [
+        "You can open files on your computer such as index.html, and a picker now appears when a site asks you to choose a device.",
+        "",
+        "- Use Ctrl+O, right-click → Open file, drag and drop, or type a path in the address bar. HTML, PDF, images, videos and more",
+        "- Fixed HTML files not opening when launched from Windows with Isle Browser",
+        "- Added pickers for USB, gamepads and similar devices, serial ports and Bluetooth. Sites can only use the device you pick, and it is remembered. You can remove it under site permissions in Settings",
+        "- Screen sharing now lets you choose a screen or window",
+        "- Opened HTML files can't read the contents of other files on your computer"
+      ]
+    },
+    "ja": {
+      "title": "ファイルを開く、デバイス選択",
+      "body": [
+        "パソコンにある index.html などのファイルを開けるようになり、サイトがデバイスの選択を求めると選択画面が出ます。",
+        "",
+        "- Ctrl+O、右クリック → ファイルを開く、ドラッグ、アドレスバーへのパス入力で開けます。HTML・PDF・画像・動画などに対応します",
+        "- Windows で HTML を Isle Browser で開いてもファイルが表示されない問題を直しました",
+        "- USB・ゲームパッドなど・シリアル・Bluetooth の選択画面を追加しました。選んだデバイスだけをサイトが使え、次回からは確認しません。設定のサイト権限で削除できます",
+        "- 画面共有で共有する画面やウィンドウを選べます",
+        "- 開いた HTML がパソコンのほかのファイルの内容を読めないようにしました"
+      ]
+    }
+  },
+  {
     "version": "1.6.4",
     "date": "2026-12-28",
     "title": "섬 뮤직 광고 · 가사 수정",
