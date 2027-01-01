@@ -1,5 +1,40 @@
 [
   {
+    "version": "1.6.6",
+    "date": "2027-01-01",
+    "title": "치지직 지연 · 버튼 · 채팅 수정",
+    "body": [
+      "치지직에서 방송이 채팅보다 늦고, 버튼과 채팅 입력이 잘 안 되던 문제를 고쳤습니다.",
+      "",
+      "- 화질 고정이 설정 버튼을 되풀이해 누르고 채팅 입력 칸의 커서를 빼앗던 문제를 고쳤습니다",
+      "- 방송이 실시간보다 밀리면 1.1배속으로 따라잡고, 25초 넘게 밀리면 실시간 근처로 옮깁니다",
+      "- 직접 멈추거나 뒤로 돌려 보는 중에는 따라잡지 않습니다",
+      "- 1080p가 없는 방송에서 1분마다 영상이 늦어질 수 있던 점을 고쳤습니다"
+    ],
+    "en": {
+      "title": "CHZZK delay, buttons and chat fixed",
+      "body": [
+        "Fixed CHZZK streams running behind chat, and buttons and chat input not responding well.",
+        "",
+        "- The quality lock no longer keeps pressing the settings button or taking the cursor out of the chat box",
+        "- If the stream falls behind, it catches up at 1.1x speed. If it is more than 25 seconds behind, it moves close to live",
+        "- It does not catch up while you have paused or rewound the stream yourself",
+        "- Fixed a possible delay every minute on streams without 1080p"
+      ]
+    },
+    "ja": {
+      "title": "CHZZK の遅延・ボタン・チャットを修正",
+      "body": [
+        "CHZZK で配信がチャットより遅れ、ボタンやチャット入力が効きにくい問題を直しました。",
+        "",
+        "- 画質固定が設定ボタンを何度も押し、チャット欄のカーソルを奪っていた問題を直しました",
+        "- 配信が遅れると 1.1 倍速で追いつき、25 秒以上遅れるとライブ付近に移動します",
+        "- 自分で止めたり巻き戻したりしている間は追いつきません",
+        "- 1080p のない配信で 1 分ごとに遅れることがあった点を直しました"
+      ]
+    }
+  },
+  {
     "version": "1.6.5",
     "date": "2026-12-30",
     "title": "내 파일 열기, 기기 선택 창",
