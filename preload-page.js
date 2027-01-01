@@ -77,52 +77,97 @@ function isleI18n(lang, D) {
 let TR = null;
 if (["settings", "stellive", "music", "mini", "newtab"].some((f) => isShell(f + ".html")) || isExtPage("newtab.html")) try { const L = ipcRenderer.sendSync("i18n"); if (L && L.data) (TR = isleI18n(L.lang, L.data)).watch(document, "#sRow .t,.oc .ti,.it b.t,div.ti,.ut"); } catch (e) { console.error("[i18n]", e.message); }
 
+// ── 치지직: 실시간 따라잡기 ────────────────────────────────────
+// 영상이 채팅보다 뒤처지면(버퍼가 쌓이면) 티가 안 나는 배속으로 따라잡고, 아주 많이 밀리면 실시간 근처로 옮긴다
+function liveKeep() {
+  const S = { hist: [], hold: false, ours: false, margin: 4, boostAt: 0, jumpAt: 0, lag: 0, ahead: 0 };
+  S.reset = () => { S.hist = []; S.hold = false; S.ours = false; S.margin = 4; };
+  S.stall = (now) => { if (S.ours || now - S.boostAt < 10000) S.margin = Math.min(12, S.margin + 2); }; // 따라잡다가 끊기면 여유를 더 둔다
+  S.userMoved = () => { S.hold = true; }; // 직접 멈추거나 뒤로 돌려 보는 중에는 건드리지 않는다
+  S.tick = (v, now) => {
+    const off = () => { if (S.ours) { S.ours = false; if (v.playbackRate > 1 && v.playbackRate < 1.2) v.playbackRate = 1; } };
+    if (!v || v.paused || v.seeking || v.readyState < 2 || !v.seekable.length || !v.buffered.length) { if (v) off(); S.hist = []; return; }
+    const t = v.currentTime, end = v.seekable.end(v.seekable.length - 1); let be = t;
+    for (let i = 0; i < v.buffered.length; i++) if (v.buffered.start(i) <= t + 0.3 && v.buffered.end(i) > be) be = v.buffered.end(i);
+    S.lag = end - t; S.ahead = be - t; S.hist.push({ now, end, ahead: S.ahead }); while (S.hist.length && now - S.hist[0].now > 10000) S.hist.shift();
+    const h = S.hist, span = now - h[0].now; if (span < 7000 || !Number.isFinite(end)) return;
+    if (end - h[0].end < span / 1000 * 0.4) return off(); // 끝이 늘어나지 않으면 실시간 방송이 아니다 (광고 · 다시보기)
+    if (S.hold) { if (S.lag < S.margin + 3) S.hold = false; else return off(); }
+    if (!S.ours && v.playbackRate !== 1) return; // 직접 고른 배속
+    const low = Math.min(...h.map((x) => x.ahead)); // 최근 10초 중 가장 아슬아슬했던 여유
+    if (S.lag > 25 && now - S.jumpAt > 30000) { S.jumpAt = now; off(); S.hist = []; v.currentTime = Math.max(t, end - S.margin - 3); return; }
+    if (!S.ours && low > S.margin + 1 && S.lag > S.margin + 2) { S.ours = true; S.boostAt = now; v.playbackRate = 1.1; }
+    else if (S.ours && (S.ahead < S.margin || low < S.margin - 1.5)) { S.boostAt = now; off(); S.hist = []; }
+  };
+  return S;
+}
 // ── 치지직: 가장 높은 화질(1080p 등)로 고정 ───────────────────
+// 화질은 영상 목록(chzzkEarly · lib/chzq.js)에서 이미 고른다. 그것이 듣지 않았을 때만 설정 메뉴를 대신 누르고, 방송마다 세 번까지만 해 본다
 function chzzkMain() {
-  let busyUntil = 0, doneFor = "";
+  let busy = false, tries = 0, nextAt = 0, page = "", done = false, input = 0;
+  for (const k of ["pointerdown", "keydown", "wheel"]) addEventListener(k, (e) => { if (e.isTrusted) input = Date.now(); }, { capture: true, passive: true });
   const q = (s, r = document) => r.querySelector(s);
   const qa = (s, r = document) => [...r.querySelectorAll(s)];
   const click = (el) => el && el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window }));
   const num = (t) => { const m = /(\d{3,4})\s*p/i.exec(t || ""); return m ? Number(m[1]) : 0; };
+  const typing = () => { const a = document.activeElement; return !!a && (a.isContentEditable || /^(INPUT|TEXTAREA)$/.test(a.tagName)); };
   const style = document.createElement("style");
-  style.textContent = "html.isle-q [class*='pzp-setting'],html.isle-q [class*='pzp-pc-setting'],html.isle-q [class*='setting-panel']{opacity:0!important;pointer-events:none!important}";
+  style.textContent = "html.isle-q [class*='pzp-setting'],html.isle-q [class*='pzp-pc-setting']{opacity:0!important}";
   (document.head || document.documentElement).append(style);
   async function best() {
-    const v = q("video"); if (!v || !v.videoWidth) return;
-    const key = location.pathname + "|" + (v.currentSrc || "").slice(0, 60);
-    if (doneFor === key || Date.now() < busyUntil) return;
-    busyUntil = Date.now() + 4000;
-    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    if (page !== location.pathname) { page = location.pathname; tries = 0; done = false; nextAt = Date.now() + 4000; }
+    const v = q("video"); if (done || busy || tries >= 3 || Date.now() < nextAt || !v || !v.videoWidth) return;
+    if (v.videoHeight >= 1080 || document.documentElement.hasAttribute("data-isle-chz")) { done = true; return; } // 이미 가장 높은 화질
+    if (typing() || Date.now() - input < 3000) return; // 채팅을 쓰거나 무언가 누르는 중에는 끼어들지 않는다
+    busy = true; tries++; nextAt = Date.now() + 8000;
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), had = document.activeElement;
+    let btn = null, open = false;
     try {
+      btn = q("button[class*='pzp-setting-button'],button[class*='pzp-pc-setting-button'],[class*='pzp-pc-setting-button'],[class*='pzp-setting-button']"); if (!btn) return;
       document.documentElement.classList.add("isle-q");
-      const btn = q("button[class*='pzp-setting-button']") || q("[class*='pzp-pc-setting-button'],[class*='pzp-setting-button'],button[class*='setting']");
-      if (!btn) return;
-      click(btn); await sleep(250);
-      const intro = q("div[class*='pzp-pc-setting-intro-quality']") || qa("[class*='setting-intro'],[class*='pzp-pc-setting-intro'] , li, button, div").find((e) => /^\s*화질/.test(e.textContent || "") && e.children.length < 4 && e.offsetParent !== null);
-      if (!intro) { click(btn); return; }
+      click(btn); open = true; await sleep(250);
+      const intro = q("[class*='pzp-pc-setting-intro-quality'],[class*='pzp-setting-intro-quality']"); if (!intro) return;
       click(intro); await sleep(250);
-      const items = qa("[class*='quality-item'],[class*='pzp-pc-setting-quality-pane'] li,[class*='quality'] li,[class*='quality'] button").filter((e) => num(e.textContent) > 0);
-      if (!items.length) { click(btn); return; }
+      const items = qa("[class*='pzp'][class*='quality-item'],[class*='pzp-pc-setting-quality-pane'] li").filter((e) => num(e.textContent) > 0); if (!items.length) return;
       const top = items.sort((a, b) => num(b.textContent) - num(a.textContent))[0];
-      const on = /checked|selected|active/i.test(top.className) || top.getAttribute("aria-checked") === "true";
-      if (!on) { click(top); try { top.focus(); top.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, cancelable: true, key: "Enter", code: "Enter", keyCode: 13, which: 13 })); } catch {} }
-      await sleep(200); click(btn); doneFor = key;
-    } finally { setTimeout(() => document.documentElement.classList.remove("isle-q"), 400); }
+      if (!(/checked|selected|active/i.test(top.className) || top.getAttribute("aria-checked") === "true")) { click(top); top.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, cancelable: true, key: "Enter", code: "Enter", keyCode: 13, which: 13 })); }
+      done = true; await sleep(200);
+    } finally {
+      if (open && btn && btn.isConnected) click(btn);
+      if (had && had !== document.body && had.isConnected && document.activeElement !== had) try { had.focus({ preventScroll: true }); } catch {}
+      busy = false; setTimeout(() => document.documentElement.classList.remove("isle-q"), 300);
+    }
   }
   // 광고: 건너뛰기 버튼이 뜨면 바로 누르고, '광고 차단' 안내 창은 닫는다
+  const CHAT = "[class*='chatting'],[class*='chat_'],aside"; // 채팅 칸은 읽지도 누르지도 않는다
   function adStuff() {
-    const skip = qa("button, div[role='button'], [class*='skip']").find((b) => b.offsetParent && /^(광고\s*)?(건너뛰기|스킵|skip)/i.test((b.textContent || "").trim()) && (b.textContent || "").length < 24);
+    const skip = qa("button, div[role='button'], [class*='skip']").find((b) => { const t = b.childElementCount > 6 ? "" : (b.textContent || "").trim(); return t.length < 24 && /^(광고\s*)?(건너뛰기|스킵|skip)/i.test(t) && !b.closest(CHAT) && b.offsetParent; });
     if (skip) click(skip);
     for (const d of qa("[role='dialog'],[role='alertdialog'],[class*='popup'],[class*='modal'],[class*='layer']")) {
-      const t = d.textContent || ""; if (t.length > 500 || !d.offsetParent) continue;
+      if (d.closest(CHAT) || d.querySelector(CHAT + ",textarea,[contenteditable='true']")) continue;
+      const t = d.textContent || ""; if (!t || t.length > 500 || !/고화질|광고\s*차단|애드\s*블록|adblock/i.test(t) || !d.offsetParent) continue;
       // '고화질 시청을 위해 확장 프로그램 설치' 안내 → 설치 버튼은 누르지 않고 '설치없이 일반 화질 시청'만 누른다 (창을 지우면 영상이 같이 사라진다)
       if (/고화질/.test(t) && /확장\s*프로그램|그리드/.test(t)) { const b = qa("button", d).find((x) => /설치\s*없이/.test(x.textContent || "")); if (b) click(b); continue; }
-      if (/광고\s*차단|애드\s*블록|adblock/i.test(t)) { const ok = qa("button", d).find((x) => /확인|닫기|계속|다음에|close|ok/i.test(x.textContent || "")); if (ok) click(ok); }
+      if (/광고\s*차단|애드\s*블록|adblock/i.test(t)) { const ok = qa("button", d).find((x) => /^(확인|닫기|계속|다음에|close|ok)/i.test((x.textContent || "").trim())); if (ok) click(ok); }
     }
   }
   document.addEventListener("click", (e) => { const a = e.target && e.target.closest && e.target.closest("a[href^='naverliveconnector']"); if (a) { e.preventDefault(); e.stopPropagation(); } }, true);
-  setInterval(() => { try { adStuff(); } catch {} }, 700);
-  setInterval(() => { try { void best(); } catch {} }, 2500);
+  setInterval(() => { try { adStuff(); } catch {} }, 1000);
+  setInterval(() => { best().catch(() => {}); }, 2500);
+  // 실시간 따라잡기 — 생방송 화면에서만
+  const K = liveKeep(); let seen = null, path = "", n = 0;
+  const mine = () => Date.now() - input < 1500;
+  const big = () => qa("video").sort((a, b) => b.clientWidth * b.clientHeight - a.clientWidth * a.clientHeight)[0] || null;
+  for (const k of ["seeking", "pause"]) document.addEventListener(k, (e) => { if (e.target === seen && mine() && !typing()) K.userMoved(); }, true);
+  document.addEventListener("waiting", (e) => { if (e.target === seen) K.stall(Date.now()); }, true);
+  setInterval(() => {
+    try {
+      if (!/^\/live\//.test(location.pathname)) return;
+      const v = big(); if (v !== seen || path !== location.pathname) { K.reset(); seen = v; path = location.pathname; }
+      K.tick(v, Date.now());
+      if (++n % 30 === 0 && v) ipcRenderer.send("chz:log", `지연 ${K.lag.toFixed(1)}초 · 버퍼 ${K.ahead.toFixed(1)}초 · ${v.videoHeight}p · 배속 ${v.playbackRate} · 여유 ${K.margin}${K.hold ? " · 직접 이동" : ""}`);
+    } catch {}
+  }, 1000);
 }
 
 // 치지직: 광고 차단 감지 표시(dab)를 끄고, Windows 에서 1080p 를 막는 '프로그램 설치' 안내를 피하려고 macOS 인 척 한다
@@ -142,7 +187,7 @@ function chzzkEarly() {
       const px = (v) => { const m = /RESOLUTION=(\d+)x(\d+)/.exec(v.inf); return m ? m[1] * m[2] : 0; };
       let pool = vars.filter((v) => px(v) > 0); if (!pool.length) pool = vars;
       pool.sort((a, b) => px(b) - px(a) || num(b, "BANDWIDTH") - num(a, "BANDWIDTH") || num(b, "FRAME-RATE") - num(a, "FRAME-RATE"));
-      const top = pool[0]; D.master++; D.pick = (/RESOLUTION=(\d+x\d+)/.exec(top.inf) || [0, "?"])[1];
+      const top = pool[0]; D.master++; try { document.documentElement.setAttribute("data-isle-chz", "1"); } catch {} D.pick = (/RESOLUTION=(\d+x\d+)/.exec(top.inf) || [0, "?"])[1];
       return head.concat([top.inf, top.uri]).join("\n") + "\n";
     } catch { return t; }
   };

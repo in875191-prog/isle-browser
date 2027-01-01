@@ -670,7 +670,7 @@ function installNet(ses = session.defaultSession) {
   // 새 탭 배경으로 튼 유튜브 영상이 유튜브 계정의 시청 기록에 남지 않게, 배경 창에서 보내는 시청 알림만 막는다
   const bgWatch = (d) => { if (!/^https:\/\/[\w.-]*youtube\.com\/api\/stats\/(playback|delayplay|watchtime)\b/.test(d.url)) return false; try { for (let f = d.frame; f; f = f.parent) if (String(f.name).startsWith("isle-bg")) return true; } catch {} return false; };
   // 치지직 낮은 화질 → 최고 화질 (lib/chzq.js)
-  const chzPick = require("./lib/chzq.js").make(async (u) => { const c = new AbortController(), t = setTimeout(() => c.abort(), 2500); try { const r = await ses.fetch(u, { signal: c.signal, headers: { Referer: "https://chzzk.naver.com/" } }); return r.ok ? await r.text() : null; } finally { clearTimeout(t); } });
+  const chzPick = require("./lib/chzq.js").make(async (u) => { const c = new AbortController(), t = setTimeout(() => c.abort(), 1200); try { const r = await ses.fetch(u, { signal: c.signal, headers: { Referer: "https://chzzk.naver.com/" } }); return r.ok ? await r.text() : null; } finally { clearTimeout(t); } });
   const VIDEO = /^https:\/\/[\w.-]+\.googlevideo\.com\/videoplayback/;
   wr.onBeforeRequest({ urls: ["<all_urls>"] }, (d, cb) => {
     if (VIDEO.test(d.url)) return cb({}); // 유튜브 영상 조각은 바로 보낸다
@@ -883,7 +883,7 @@ async function aiStream(id, system, messages, send) {
 }
 
 function ipc() {
-  ipcMain.on("chz:log", (_e, msg) => { try { fs.appendFileSync(path.join(app.getPath("userData"), "chzzk.log"), new Date().toISOString().slice(11, 19) + " " + String(msg).slice(0, 300) + "\n"); } catch {} });
+  ipcMain.on("chz:log", (_e, msg) => { try { const lf = path.join(app.getPath("userData"), "chzzk.log"); try { if (fs.statSync(lf).size > 300000) fs.unlinkSync(lf); } catch {} fs.appendFileSync(lf, new Date().toISOString().slice(11, 19) + " " + String(msg).slice(0, 300) + "\n"); } catch {} });
   ipcMain.on("crackle:get", (e) => { try { e.returnValue = fs.readFileSync(path.join(__dirname, "lib", "crackle.user.js"), "utf8"); } catch { e.returnValue = ""; } });
   ipcMain.handle("dl:toggle", () => { dlCheck(); dlShow(!dlOpen); dlSend(); });
   ipcMain.handle("dl:act", async (e, id, act) => {
