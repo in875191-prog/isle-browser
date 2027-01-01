@@ -208,6 +208,7 @@ select, input[type=text], input[type=password] { height: 36px; border-radius: 10
 
   <section id="s-media"><h2>재생 · 화질</h2><div class="card">
     <div class="row"><div class="txt"><b>치지직 최고 화질 고정</b><small>방송을 열면 1080p 등 가장 높은 화질로 자동 설정해요 (새로고침 후 적용)</small></div><label class="sw"><input type="checkbox" data-k="chzzkMax"><i></i></label></div>
+    <div class="row"><div class="txt"><b>치지직 재생 기록</b><small>방송이 늦거나 버벅일 때 원인을 찾는 파일이에요. 지연 시간과 화질 같은 재생 상태만 적혀요</small></div><div class="ctl"><button class="btn" id="chzLog">파일 보기</button></div></div>
     <div class="row"><div class="txt"><b>백그라운드 재생</b><small>다른 탭을 보고 있어도 영상·방송이 멈추지 않아요 (항상 켜짐)</small></div><span class="pill ok">켜짐</span></div>
   </div></section>
 
@@ -479,6 +480,7 @@ async function permRender(P) {
     r.append(t, c); box.append(r);
   }
 }
+$("#chzLog").onclick = async () => { if (!(await api.chzLog())) toast("아직 기록이 없어요. 치지직 방송을 잠깐 본 뒤 눌러 주세요"); };
 $("#permClear").onclick = async () => { permRender(await api.permsClear()); toast("지웠어요"); };
 permRender();
 

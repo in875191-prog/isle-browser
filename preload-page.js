@@ -79,30 +79,39 @@ if (["settings", "stellive", "music", "mini", "newtab"].some((f) => isShell(f + 
 
 // ── 치지직: 실시간 따라잡기 ────────────────────────────────────
 // 영상이 채팅보다 뒤처지면(버퍼가 쌓이면) 티가 안 나는 배속으로 따라잡고, 아주 많이 밀리면 실시간 근처로 옮긴다
+// gap: 지금 받고 있는 조각이 방송의 맨 끝보다 몇 초 앞선(옛날) 것인지. 영상 목록에서 잰다(liveGap). 모르면 -1
 function liveKeep() {
-  const S = { hist: [], hold: false, ours: false, margin: 4, boostAt: 0, jumpAt: 0, lag: 0, ahead: 0 };
-  S.reset = () => { S.hist = []; S.hold = false; S.ours = false; S.margin = 4; };
+  const S = { hist: [], hold: false, ours: false, margin: 4, boostAt: 0, jumpAt: 0, step: 0, lag: 0, ahead: 0, ask: "" };
+  S.reset = () => { S.hist = []; S.hold = false; S.ours = false; S.margin = 4; S.step = 0; S.jumpAt = 0; S.ask = ""; };
   S.stall = (now) => { if (S.ours || now - S.boostAt < 10000) S.margin = Math.min(12, S.margin + 2); }; // 따라잡다가 끊기면 여유를 더 둔다
-  S.userMoved = () => { S.hold = true; }; // 직접 멈추거나 뒤로 돌려 보는 중에는 건드리지 않는다
-  S.tick = (v, now) => {
-    const off = () => { if (S.ours) { S.ours = false; if (v.playbackRate > 1 && v.playbackRate < 1.2) v.playbackRate = 1; } };
+  S.userBack = () => { S.hold = true; }; // 직접 뒤로 돌려 보는 중에는 건드리지 않는다
+  S.tick = (v, now, gap = -1) => {
+    S.ask = "";
+    const off = () => { if (S.ours) { S.ours = false; if (v.playbackRate > 1 && v.playbackRate < 1.3) v.playbackRate = 1; } };
     if (!v || v.paused || v.seeking || v.readyState < 2 || !v.seekable.length || !v.buffered.length) { if (v) off(); S.hist = []; return; }
     const t = v.currentTime, end = v.seekable.end(v.seekable.length - 1); let be = t;
     for (let i = 0; i < v.buffered.length; i++) if (v.buffered.start(i) <= t + 0.3 && v.buffered.end(i) > be) be = v.buffered.end(i);
-    S.lag = end - t; S.ahead = be - t; S.hist.push({ now, end, ahead: S.ahead }); while (S.hist.length && now - S.hist[0].now > 10000) S.hist.shift();
+    const near = end - t; S.ahead = be - t; S.lag = near - S.ahead < 1.5 && gap > 3 ? S.ahead + gap : near; // 움직일 수 있는 끝이 받아 둔 끝과 같으면 진짜 끝을 모르는 것이라 gap 을 더한다
+    S.hist.push({ now, end, ahead: S.ahead, lag: S.lag }); while (S.hist.length && now - S.hist[0].now > 10000) S.hist.shift();
     const h = S.hist, span = now - h[0].now; if (span < 7000 || !Number.isFinite(end)) return;
-    if (end - h[0].end < span / 1000 * 0.4) return off(); // 끝이 늘어나지 않으면 실시간 방송이 아니다 (광고 · 다시보기)
+    if (gap < 0 && end - h[0].end < span / 1000 * 0.4) return off(); // 끝이 늘어나지 않으면 실시간 방송이 아니다 (광고 · 다시보기)
     if (S.hold) { if (S.lag < S.margin + 3) S.hold = false; else return off(); }
     if (!S.ours && v.playbackRate !== 1) return; // 직접 고른 배속
-    const low = Math.min(...h.map((x) => x.ahead)); // 최근 10초 중 가장 아슬아슬했던 여유
-    if (S.lag > 25 && now - S.jumpAt > 30000) { S.jumpAt = now; off(); S.hist = []; v.currentTime = Math.max(t, end - S.margin - 3); return; }
-    if (!S.ours && low > S.margin + 1 && S.lag > S.margin + 2) { S.ours = true; S.boostAt = now; v.playbackRate = 1.1; }
+    const low = Math.min(...h.map((x) => x.ahead)), lag = Math.min(...h.map((x) => x.lag)); // 최근 10초 동안 줄곧 밀려 있었는지
+    if (lag < 10) S.step = 0;
+    if (lag > 15 && now - S.jumpAt > (S.step < 3 ? 12000 : 600000)) { // 많이 밀렸다: ① 실시간 근처로 옮기기 ② '실시간' 단추 ③ 방송 다시 열기
+      S.jumpAt = now; off(); S.hist = []; S.step = Math.min(3, S.step + 1);
+      if (S.step === 1 && near > S.margin + 6) { v.currentTime = Math.max(t, end - S.margin - 3); return; }
+      if (S.step < 2) S.step = 2;
+      S.ask = S.step === 2 ? "live" : lag > 30 ? "reload" : ""; return;
+    }
+    if (!S.ours && low > S.margin + 1 && S.lag > S.margin + 2) { S.ours = true; S.boostAt = now; v.playbackRate = S.lag > 12 ? 1.2 : 1.1; }
     else if (S.ours && (S.ahead < S.margin || low < S.margin - 1.5)) { S.boostAt = now; off(); S.hist = []; }
   };
   return S;
 }
 // ── 치지직: 가장 높은 화질(1080p 등)로 고정 ───────────────────
-// 화질은 영상 목록(chzzkEarly · lib/chzq.js)에서 이미 고른다. 그것이 듣지 않았을 때만 설정 메뉴를 대신 누르고, 방송마다 세 번까지만 해 본다
+// 화질은 영상 목록(chzzkEarly · lib/chzq.js)에서 이미 고른다. 그것이 듣지 않았을 때만 설정 메뉴를 대신 누르고, 방송마다 두 번까지만 해 본다
 function chzzkMain() {
   let busy = false, tries = 0, nextAt = 0, page = "", done = false, input = 0;
   for (const k of ["pointerdown", "keydown", "wheel"]) addEventListener(k, (e) => { if (e.isTrusted) input = Date.now(); }, { capture: true, passive: true });
@@ -116,7 +125,7 @@ function chzzkMain() {
   (document.head || document.documentElement).append(style);
   async function best() {
     if (page !== location.pathname) { page = location.pathname; tries = 0; done = false; nextAt = Date.now() + 4000; }
-    const v = q("video"); if (done || busy || tries >= 3 || Date.now() < nextAt || !v || !v.videoWidth) return;
+    const v = q("video"); if (done || busy || tries >= 2 || Date.now() < nextAt || !v || !v.videoWidth) return;
     if (v.videoHeight >= 1080 || document.documentElement.hasAttribute("data-isle-chz")) { done = true; return; } // 이미 가장 높은 화질
     if (typing() || Date.now() - input < 3000) return; // 채팅을 쓰거나 무언가 누르는 중에는 끼어들지 않는다
     busy = true; tries++; nextAt = Date.now() + 8000;
@@ -152,20 +161,43 @@ function chzzkMain() {
     }
   }
   document.addEventListener("click", (e) => { const a = e.target && e.target.closest && e.target.closest("a[href^='naverliveconnector']"); if (a) { e.preventDefault(); e.stopPropagation(); } }, true);
-  setInterval(() => { try { adStuff(); } catch {} }, 1000);
+  setInterval(() => { try { if (Date.now() - input > 800) adStuff(); } catch {} }, 1500);
   setInterval(() => { best().catch(() => {}); }, 2500);
   // 실시간 따라잡기 — 생방송 화면에서만
   const K = liveKeep(); let seen = null, path = "", n = 0;
-  const mine = () => Date.now() - input < 1500;
+  // 직접 뒤로 돌렸을 때만 쉰다: 재생 막대를 누르거나 방향키를 쓴 뒤, 실제로 3초 넘게 뒤로 갔을 때. 플레이어가 스스로 위치를 맞추는 것이나 멈췄다 다시 튼 것은 해당하지 않는다
+  let slow = 0; try { new PerformanceObserver((l) => { for (const x of l.getEntries()) slow += x.duration; }).observe({ entryTypes: ["longtask"] }); } catch {}
+  let seekIn = 0, lastT = 0;
+  addEventListener("pointerdown", (e) => { if (e.isTrusted && e.target.closest && e.target.closest("[class*='pzp'] [class*='progress'],[class*='pzp'] [class*='slider'],[class*='pzp'] [class*='seek'],[class*='pzp'] [role='slider']") && !e.target.closest("[class*='volume']")) seekIn = Date.now(); }, true);
+  addEventListener("pointerup", (e) => { if (e.isTrusted && Date.now() - seekIn < 15000 && seekIn) seekIn = Date.now(); }, true);
+  addEventListener("keydown", (e) => { if (e.isTrusted && !typing() && /^(ArrowLeft|KeyJ)$/.test(e.code)) seekIn = Date.now(); }, true);
   const big = () => qa("video").sort((a, b) => b.clientWidth * b.clientHeight - a.clientWidth * a.clientHeight)[0] || null;
-  for (const k of ["seeking", "pause"]) document.addEventListener(k, (e) => { if (e.target === seen && mine() && !typing()) K.userMoved(); }, true);
+  document.addEventListener("seeking", (e) => { if (e.target === seen && Date.now() - seekIn < 1500 && e.target.currentTime < lastT - 3) K.userBack(); }, true);
+  // gap: 받고 있는 조각이 방송 끝보다 몇 초 앞선 것인지 · age: 영상 목록 자체가 지금보다 몇 초 늦은지 (liveGap 이 적어 둠)
+  let late = 0;
+  const live = () => { const g = (document.documentElement.getAttribute("data-isle-live") || "").split("|"), ok = Date.now() - Number(g[2]) < 15000, f = (x) => (ok && x !== "" && Number.isFinite(Number(x)) ? Number(x) : null); return { gap: f(g[0]), age: f(g[1]) }; };
+  function reloadOnce(sec) { // 목록이 계속 낡아 있으면 방송을 한 번만 다시 연다. 다시 열어도 그대로면(PC 시계가 다를 때 등) 더 하지 않는다
+    const k = "isle-chz-re:" + location.pathname; let o = null; try { o = JSON.parse(sessionStorage.getItem(k)); } catch {}
+    if (o && (sec > o.sec * 0.5 || Date.now() - o.at < 600000)) return;
+    const a = document.activeElement; if (Date.now() - input < 10000 || a && typing() && (a.value || a.textContent || "").trim()) return;
+    sessionStorage.setItem(k, JSON.stringify({ sec, at: Date.now() })); ipcRenderer.send("chz:log", `목록이 ${sec.toFixed(0)}초 늦어 다시 엶`); location.reload();
+  }
   document.addEventListener("waiting", (e) => { if (e.target === seen) K.stall(Date.now()); }, true);
   setInterval(() => {
     try {
       if (!/^\/live\//.test(location.pathname)) return;
       const v = big(); if (v !== seen || path !== location.pathname) { K.reset(); seen = v; path = location.pathname; }
-      K.tick(v, Date.now());
-      if (++n % 30 === 0 && v) ipcRenderer.send("chz:log", `지연 ${K.lag.toFixed(1)}초 · 버퍼 ${K.ahead.toFixed(1)}초 · ${v.videoHeight}p · 배속 ${v.playbackRate} · 여유 ${K.margin}${K.hold ? " · 직접 이동" : ""}`);
+      const L = live(), st = L.age; K.tick(v, Date.now(), L.gap ?? -1); if (v) lastT = v.currentTime;
+      if (K.ask) {
+        const was = K.ask, b = was === "live" && qa("[class*='pzp'] button,button[class*='pzp']").find((x) => /실시간|^live$/i.test((x.textContent || "").trim() || x.getAttribute("aria-label") || ""));
+        ipcRenderer.send("chz:log", `밀림 ${K.lag.toFixed(0)}초 → ${was === "live" ? (b ? "실시간 단추 누름" : "실시간 단추 없음") : "다시 열기"}`);
+        if (b) click(b); else if (was === "reload") reloadOnce(K.lag);
+      }
+      late = v && !v.paused && !K.hold && st !== null && st > 45 ? late + 1 : 0; if (late > 20) { late = 0; reloadOnce(st); }
+      if (++n % 30 === 0 && v) {
+        const p = v.getVideoPlaybackQuality();
+        ipcRenderer.send("chz:log", `지연 ${K.lag.toFixed(1)}초 · 버퍼 ${K.ahead.toFixed(1)}초 · ${v.videoHeight}p · 배속 ${v.playbackRate} · 여유 ${K.margin}${K.hold ? " · 되감기" : ""} · 받는 조각 ${L.gap === null ? "?" : L.gap.toFixed(1) + "초 전"} · 목록 ${st === null ? "?" : st.toFixed(1) + "초 전"} · 길이 ${Number.isFinite(v.duration) ? v.duration.toFixed(0) : "무한"} · 놓친 장면 ${p.droppedVideoFrames}/${p.totalVideoFrames} · 버벅임 ${Math.round(slow)}ms`); slow = 0;
+      }
     } catch {}
   }, 1000);
 }
@@ -191,7 +223,9 @@ function chzzkEarly() {
       return head.concat([top.inf, top.uri]).join("\n") + "\n";
     } catch { return t; }
   };
+  const LG = liveGap();
   const fixJson = (url, text) => {
+    if (typeof text === "string" && text.startsWith("#EXTM3U") && text.includes("#EXTINF")) { LG.list(url, text, Date.now()); return text; }
     if (isMaster(url, text)) return rewriteMaster(text);
     if (!/live-detail|\/videos\/\d+/.test(url)) return text;
     try { const d = JSON.parse(text); if (d && d.content && typeof d.content === "object") { if (d.content.dab) D.dab++; d.content.dab = false; return JSON.stringify(d); } } catch {}
@@ -200,8 +234,11 @@ function chzzkEarly() {
   // 광고 차단 감지 표시(dab)가 어디서 파싱되든 꺼 둔다
   const jp = JSON.parse;
   JSON.parse = function (...a) { const r = jp.apply(this, a); try { if (r && typeof r === "object") { if (r.dab === true) { r.dab = false; D.dab++; } if (r.content && typeof r.content === "object" && r.content.dab === true) { r.content.dab = false; D.dab++; } } } catch {} return r; };
+  const SEG = /\.(m4s|m4v|mp4|ts|cmfv)(\?|$)/i, seg = (u) => { try { u = String(u || ""); if (SEG.test(u)) LG.seg(u, Date.now()); } catch {} };
+  const xo = XMLHttpRequest.prototype.open; XMLHttpRequest.prototype.open = function (m, u, ...a) { seg(u); return xo.call(this, m, u, ...a); };
   const of = window.fetch;
   window.fetch = async function (...a) {
+    seg(typeof a[0] === "string" ? a[0] : a[0] && (a[0].url || a[0].href));
     const r = await of.apply(this, a);
     try {
       const url = (typeof a[0] === "string" ? a[0] : a[0] && a[0].url) || "";
@@ -227,6 +264,34 @@ function chzzkEarly() {
       proto.getHighEntropyValues = function (h) { return gh.call(this, h).then((r) => ({ ...r, brands, fullVersionList: brands.map((x) => ({ brand: x.brand, version: x.version + ".0.0.0" })), platform: "Windows" })); };
     }
   } catch {}
+}
+
+// 치지직: 영상 목록(조각들)을 기억해 두고, 플레이어가 실제로 받는 조각이 방송 맨 끝보다 얼마나 옛날 것인지 잰다
+function liveGap() {
+  const pos = new Map(); let edge = 0, last = "", age = "", got = -1, gotAt = 0;
+  const show = (now) => { try { document.documentElement.setAttribute("data-isle-live", (got < 0 || now - gotAt > 8000 ? "" : Math.max(0, edge - got).toFixed(1)) + "|" + age + "|" + now); } catch {} };
+  const key = (u, base) => { try { return new URL(u, base).pathname.split("/").pop(); } catch { return u; } };
+  const G = {
+    list(url, text, now) {
+      if (text === last) return; last = text;
+      const seg = []; let dur = 0, parts = [], pdt = 0, pdtAt = -1;
+      for (const l of text.split(/\r?\n/)) {
+        if (l.startsWith("#EXTINF:")) dur = parseFloat(l.slice(8)) || 0;
+        else if (l.startsWith("#EXT-X-PROGRAM-DATE-TIME:")) { const t = Date.parse(l.slice(25).trim()); if (t) { pdt = t; pdtAt = seg.length; } }
+        else if (l.startsWith("#EXT-X-PART:")) { const d = /DURATION=([\d.]+)/.exec(l), u = /URI="([^"]+)"/.exec(l); if (d) parts.push({ d: +d[1], k: u ? key(u[1], url) : "" }); }
+        else if (l && l[0] !== "#") { seg.push({ k: key(l, url), d: dur, parts }); parts = []; }
+      }
+      if (!seg.length && !parts.length) return;
+      let base = null, sum = 0; for (const s of seg) { if (base === null && pos.has(s.k)) base = pos.get(s.k) - s.d - sum; sum += s.d; }
+      if (base === null) { base = 0; if (pos.size) { pos.clear(); got = -1; } } // 겹치는 조각이 없으면 새 방송 목록으로 본다
+      let t = base, after = 0;
+      seg.forEach((s, i) => { let p = t; for (const x of s.parts) { p += x.d; if (x.k) pos.set(x.k, p); } t += s.d; pos.set(s.k, t); if (pdtAt >= 0 && i >= pdtAt) after += s.d; });
+      for (const x of parts) { t += x.d; after += x.d; if (x.k) pos.set(x.k, t); }
+      edge = t; age = pdt ? ((now - pdt) / 1000 - after).toFixed(1) : ""; while (pos.size > 4000) pos.delete(pos.keys().next().value); show(now);
+    },
+    seg(url, now) { const p = pos.get(key(url)); if (p === undefined) return; got = p; gotAt = now; show(now); },
+  };
+  return G;
 }
 
 // 유튜브가 오래 틀어 두면 저절로 멈추는 것을 막는다. 음악 탭은 화면에 없어도 바로 재생되게 한다
@@ -272,13 +337,13 @@ if (/^https?:$/.test(location.protocol)) try {
   }
 } catch (e) { console.error("[ubo]", e.message); }
 if (isChzzk && flags.chzzkMax) {
-  webFrame.executeJavaScript(`(${chzzkEarly.toString()})()`).catch(() => {});
+  webFrame.executeJavaScript(`(()=>{${liveGap.toString()};(${chzzkEarly.toString()})()})()`).catch(() => {});
   // crackle (MPL-2.0, FilteringDev) — 치지직 광고 응답을 광고 없는 응답으로 바꿔 준다
   try { const src = ipcRenderer.sendSync("crackle:get"); if (src) webFrame.executeJavaScript(`(function(unsafeWindow){${src}\n})(window)`).catch(() => {}); } catch {}
   window.addEventListener("DOMContentLoaded", () => { try { chzzkMain(); } catch {} });
   // 진단: 최고화질 고정·광고감지 해제가 실제로 몇 번 동작했는지 userData/chzzk.log 에 남긴다
   let lastD = "";
-  setInterval(() => { webFrame.executeJavaScript("JSON.stringify(window.__isleChz||{})").then((j) => { if (j !== lastD && window === window.top) { lastD = j; ipcRenderer.send("chz:log", location.pathname.slice(0, 60) + " " + j); } }).catch(() => {}); }, 8000);
+  setInterval(() => { webFrame.executeJavaScript("JSON.stringify(window.__isleChz||{})").then((j) => { if (j !== lastD && window === window.top) { lastD = j; ipcRenderer.send("chz:log", "상태 " + j); } }).catch(() => {}); }, 8000);
 }
 
 // ── 스텔라이브 팬 화면에서만 열어 주는 API ──
@@ -328,7 +393,7 @@ try {
     contextBridge.exposeInMainWorld("isleSet", {
       get: () => inv("settings:get"), set: (p) => inv("settings:set", p), info: () => inv("app:info"),
       clearData: () => inv("data:clear"), resetBlocked: () => inv("blocked:reset"), newTab: () => inv("tab:new"), relaunch: () => inv("app:relaunch"),
-      defaultSet: () => inv("default:set"), iconGet: () => inv("icon:get"), iconPick: () => inv("icon:pick"), iconReset: () => inv("icon:reset"),
+      defaultSet: () => inv("default:set"), chzLog: () => inv("chz:logOpen"), iconGet: () => inv("icon:get"), iconPick: () => inv("icon:pick"), iconReset: () => inv("icon:reset"),
       edition: flags.edition || "full", stPrefs: () => inv("st:prefs"), stSet: (o) => inv("st:set", o), stNotify: (on) => inv("st:notify", on), stOpen: () => inv("st:openTab"),
       permsGet: () => inv("perms:get"), permsClear: (k) => inv("perms:clear", k), extGet: (k) => inv("isle:extGet", k), extSet: (k, v) => inv("isle:extSet", k, v), extWall: (d) => inv("isle:extWall", d), extWallHas: () => inv("isle:extWallHas"), wx: () => inv("home:wx"), fxToggle: () => inv("home:fx"), wxCity: (n) => inv("home:wxCity", n), wxLoc: () => inv("home:wxLoc"),
       layoutSet: (m) => inv("layout:set", m), layoutSide: (s) => inv("layout:side", s), profList: () => inv("prof:list"), profSwitch: (id) => inv("prof:switch", id), profAdd: (n) => inv("prof:add", n), profEdit: (id, n, col) => inv("prof:edit", id, n, col), profRemove: (id) => inv("prof:remove", id), profAvatar: (id, url) => inv("prof:avatar", id, url), welcomeOpen: () => inv("welcome:open"),

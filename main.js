@@ -917,9 +917,10 @@ function ipc() {
     dlSend();
   });
   const SHELL_BASE = require("url").pathToFileURL(path.join(__dirname, "shell")).href + "/";
-  const SENS = /^(prof:|welcome:|sb:width|layout:(set|side)|settings:(set|get)|data:clear|blocked:reset|ext:(store|pickDir|pickFile|remove|list)|isle:ext|icon:(pick|reset)|default:set|app:relaunch|perms:|file:)/;
+  const SENS = /^(prof:|welcome:|sb:width|layout:(set|side)|settings:(set|get)|data:clear|blocked:reset|ext:(store|pickDir|pickFile|remove|list)|isle:ext|icon:(pick|reset)|default:set|app:relaunch|perms:|file:|chz:logOpen)/;
   const trusted = (e) => { let u = ""; try { u = (e.senderFrame && e.senderFrame.url) || e.sender.getURL(); } catch {} return u.startsWith(SHELL_BASE) || (!!extId && u.startsWith("chrome-extension://" + extId + "/")); };
   const on = (ch, fn) => ipcMain.handle(ch, (e, ...a) => { if (SENS.test(ch) && !trusted(e)) throw new Error("허용되지 않은 요청"); return fn(...a); });
+  on("chz:logOpen", () => { const lf = path.join(app.getPath("userData"), "chzzk.log"); if (!fs.existsSync(lf)) return false; try { const g = app.getGPUFeatureStatus(); fs.appendFileSync(lf, `섬 ${app.getVersion()} · GPU 가속 ${settings.hwAccel === false ? "끔" : "켬"} · 그리기 ${g.gpu_compositing} · 영상 ${g.video_decode} · 화질 고정 ${settings.chzzkMax}\n`); } catch {} shell.showItemInFolder(lf); return true; });
   // 사이트 권한 목록 (설정 화면)
   on("perms:get", () => settings.perms || {});
   on("perms:clear", (k) => { const P = { ...(settings.perms || {}) }; if (k) delete P[k]; else for (const x of Object.keys(P)) delete P[x]; settings.perms = P; saveSettings(); return P; });

@@ -1276,7 +1276,11 @@
 "이름 없는 기기": "Unnamed device",
 "컴퓨터 소리도 함께 공유": "Also share computer audio",
 "연결": "Connect",
-"공유": "Share"
+"공유": "Share",
+"치지직 재생 기록": "CHZZK playback log",
+"방송이 늦거나 버벅일 때 원인을 찾는 파일이에요. 지연 시간과 화질 같은 재생 상태만 적혀요": "A file for finding out why a stream is late or choppy. It only records playback state such as delay and quality",
+"파일 보기": "Show file",
+"아직 기록이 없어요. 치지직 방송을 잠깐 본 뒤 눌러 주세요": "No log yet. Watch a CHZZK stream for a moment, then try again"
 },
 "p": [
 [
